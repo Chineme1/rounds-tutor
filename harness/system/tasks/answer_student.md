@@ -11,4 +11,4 @@ PASSAGE:
 
 STUDENT ASKS: {{question}}
 
-Answer in 120 words at most, using the passage. If the passage does not answer it, say so first in one sentence, then say what the passage does cover. End with one short question that checks whether they followed.
+Answer in 120 words at most, using the passage. If the passage does not answer it, write only NOT COVERED and stop. The tutor will then look in other sources. End with one short question that checks whether they followed.

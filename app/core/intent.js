@@ -11,6 +11,9 @@ const TOOLS = [
   ['analogy_card', /\banalog(y|ies)\b/],
 ];
 
+/** The student wants something from outside their own sources. "Sources of iron" is not that. */
+const RESEARCH = /\b(?:another|different|other|outside|new|more|better)\s+(?:re)?(?:source|reference|article|website|site|textbook|book)s?\b(?!\s+(?:of|for)\b)|\b(?:do|try) (?:some |more |a little |your own )*research\b|\bresearch (?:it|this|that|more|how|what|why)\b|\blook (?:it|this|that|them) up\b|\blook (?:online|elsewhere|outside)\b|\b(?:search|check|look on|find it on) (?:the |on |it on )*(?:web|internet|online|wikipedia|google)\b/i;
+
 const LEARN = /^(?:(?:hi|hello|hey|ok|okay|please|so)[,! ]+)*(?:(?:can|could|would) you (?:please )?)?(?:please )?(?:(?:help me (?:to )?(?:learn|study|understand|review))|(?:i(?:'d| would)? (?:want|like|need|have)(?: to)? (?:learn|study|understand|review|know))|(?:teach me)|(?:let'?s (?:learn|study|do|cover))|(?:learn|study|cover))(?: more)?(?: (?:about|on|how|the topic of))? +(.+?)[.!?]*$/i;
 
 const strip = (s) => s
@@ -19,13 +22,15 @@ const strip = (s) => s
 
 /**
  * Returns { kind, ... }:
- *   learn (topic, minutes), time (minutes), start, tool (tool), command (name), ask
+ *   research, learn (topic, minutes), time (minutes), start, tool (tool), command (name), ask
  */
 export function readIntent(text, { empty = false } = {}) {
   const t = text.trim(); const low = t.toLowerCase();
   const minutes = readMinutes(t);
   const tool = TOOLS.find(([, re]) => re.test(low));
   if (tool && !empty && t.length < 160) return { kind: 'tool', tool: tool[0] };
+
+  if (!empty && t.length < 300 && RESEARCH.test(t)) return { kind: 'research' };
 
   const learn = t.length < 200 && t.match(LEARN);
   if (learn) {

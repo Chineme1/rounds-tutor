@@ -18,6 +18,20 @@ const STYLES = {
   3: ['Describe a short patient case in 1 or 2 sentences, then ask which mechanism explains it.', 'Say that one part is blocked or fails, then ask what would happen.'],
 };
 
+/** Each time the student asks again, a different way in. */
+const NEW_WAYS = [
+  'Start with the purpose: what problem does this solve, and what would happen without it? Then say how it works.',
+  'Walk through one concrete example from start to finish.',
+  'Start with what goes wrong when it fails, and work back to how it normally works.',
+  'Tell it as a chain of causes: this happens, so that happens.',
+];
+
+const shorten = (text, max) => {
+  let n = 0; const out = [];
+  for (const s of splitSentences(text)) { n += wordCount(s); if (out.length && n > max) break; out.push(s); }
+  return out.join(' ');
+};
+
 export class Content {
   /** llm may be null. It needs complete({ system, user, schema, maxTokens, temperature, priority }). */
   constructor({ harness, llm = null, rng = Math.random, log = () => {} }) {
@@ -121,6 +135,45 @@ export class Content {
       if (!saved || concept.origin !== 'pack') concept.explain[level] = made;
       return { origin: 'model', ...made };
     });
+  }
+
+  /** Article names to look up, best first. */
+  async terms(question, concept) {
+    const r = await this.ask(this.harness.tasks.find_terms, { question, title: concept?.title || 'a new topic', passage: concept ? shorten(concept.passage, 200) : '(nothing yet)' }, { priority: 5 });
+    return [r?.article, r?.broader].filter(Boolean);
+  }
+
+  /**
+   * A new explanation from other sources plus the student's own.
+   * found comes from research(). Returns null if the model could not do it.
+   */
+  async explainNew({ question = null, concept = null, found, previous = '', turn = 0, simpler = false, level = 1 }) {
+    const own = concept ? shorten(concept.passage, 200) : '';
+    const all = [own, ...found.map((f) => f.text)].join('\n');
+    // Words the student used are theirs, so repeating them is not a sign of invention.
+    const base = `${concept?.title || ''} ${question || ''} ${all}`;
+    const foreign = (x) => contentWords(x).length >= 4 && support(x, base) < 0.25;
+    const trim = (list) => list.map((p) => splitSentences(p).filter((x) => !foreign(x)).join(' ')).filter(Boolean);
+    let repeats = 0; // worth one more try, but a similar explanation is better than none
+    const r = await this.ask(this.harness.tasks.explain_new, {
+      request: question ? `Answer the student.\nSTUDENT SAYS: ${question}` : `The student did not follow the first explanation of "${concept.title}". Explain it again in a new way.`,
+      style: simpler ? 'Use the simplest everyday words you can, one idea at a time.' : NEW_WAYS[turn % NEW_WAYS.length],
+      level_name: this.harness.policy.levels[level].name,
+      previous: previous ? `\nEARLIER EXPLANATION, which did not work for them:\n${shorten(previous, 110)}\n` : '',
+      passages: [own && `[The student's notes]\n${own}`, ...found.map((f) => `[${f.site}: ${f.title}]\n${f.text}`)].filter(Boolean).join('\n\n'),
+    }, { priority: 5, check: (v) => {
+      if (v.found === 'no') return [];
+      const text = trim(v.paragraphs).join(' '); const out = [];
+      if (strayNumbers(text, base).length) out.push('it uses a number that is not in the passage');
+      if (wordCount(text) > 280) out.push('it is too long');
+      if (!text || support(text, base) < 0.4) out.push('it strays from the passage');
+      if (previous && support(text, previous) > 0.92 && !repeats++) out.push('it repeats the earlier explanation');
+      return out;
+    } });
+    if (!r) return null;
+    if (r.found === 'no') return { found: false };
+    const paragraphs = trim(r.paragraphs);
+    return { found: true, paragraphs, remember: foreign(r.remember) || strayNumbers(r.remember, base).length ? '' : r.remember, comparison: strayNumbers(r.comparison, base).length ? '' : r.comparison, flagged: unsupportedSentences(paragraphs.join(' '), base) };
   }
 
   /** True if the tool behind a technique can be filled for this concept right now. */

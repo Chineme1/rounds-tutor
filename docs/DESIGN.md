@@ -127,3 +127,11 @@ The other sources named in the technique files were cited from general knowledge
 The model that teaches cannot see. A second model turns each picture into text once, and the student checks that text beside the picture. After that every existing check (quotes, stray numbers, blind answers) works as it does for typed notes. Those checks compare against the text, so they cannot catch a misread label. That is why the student's check comes before anything is taught.
 
 Pictures are stored apart from the student's record, because the record is saved after almost every click.
+
+## Looking past the student's sources
+
+At first the tutor used only the student's sources. That kept it from inventing, but when a source was thin or its wording did not click, the tutor had nothing else to offer. It now looks up other pages and gives the model both. The rule is still "say only what a passage backs up"; there are just more passages. Each page part has to share enough words with the topic, or it is dropped.
+
+The model is shown its earlier explanation and told how to approach the new one (purpose first, one example, what goes wrong, chain of causes). Without that it repeats itself.
+
+Quizzes still come only from the student's material, because that is what their course will test.

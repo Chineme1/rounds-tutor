@@ -21,7 +21,7 @@ This project does not include any model. A student who chooses to run one in the
 
 WebLLM (Apache License 2.0) is loaded from the jsDelivr network: https://github.com/mlc-ai/web-llm
 PDF.js (Apache License 2.0) is in vendor/. Its license is in vendor/LICENSE-pdfjs.txt.
-Topics looked up on Wikipedia are shared under CC BY-SA 4.0 and link to the article.
+Material looked up on Wikipedia, Simple English Wikipedia and Wikibooks is shared under CC BY-SA 4.0 and links to the page.
 
 DM Sans (SIL Open Font License 1.1), Copyright 2014 The DM Sans Project Authors, is in app/fonts/. Its license is in app/fonts/OFL.txt.
 Icons are from Lucide (ISC License), Copyright (c) Lucide Contributors: https://lucide.dev/license

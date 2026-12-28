@@ -13,7 +13,9 @@
     "answer_student",
     "give_hint",
     "source_overview",
-    "read_image"
+    "read_image",
+    "find_terms",
+    "explain_new"
   ],
   "tools": [
     "analogy_card",

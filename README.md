@@ -34,6 +34,12 @@ Students download nothing and need no account. There are two parts:
 
 Anything you commit is public. Do not commit textbooks, class notes or a backup of your progress. Add them inside the app instead, where they stay in your browser.
 
+## Other sources
+
+When the student's sources do not answer a question, or they ask for "another way" or "a different source", the tutor looks on Simple English Wikipedia, Wikipedia and Wikibooks. It explains from what it finds, in a different style each time, and links to the pages it used. A comparison marked as the tutor's own is the one part that does not come from a source.
+
+Lessons still start from the student's own material, and quizzes are written only from it. Students can turn off automatic lookups in **Settings**. Only a short search phrase is sent to these sites. The code is in `app/core/research.js`.
+
 ## Pictures
 
 Students can add photos of notes, screenshots, diagrams and scanned PDFs, by choosing, dropping or pasting them. Up to 20 pictures or scanned pages can be read at once.

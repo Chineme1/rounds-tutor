@@ -5,6 +5,7 @@ import { completeStep, minutes, nextStep, partLeft, skipItem } from '../core/con
 import { fill } from '../core/harness.js';
 import { dayNumber, getConcept, openMisses, pickReviewQuestion } from '../core/learner.js';
 import { addMessage, scopeOf, sourcesOf } from '../core/notebook.js';
+import { research } from '../core/research.js';
 import { search } from '../core/retrieve.js';
 import { support, strayNumbers } from '../core/grounding.js';
 import { readIntent } from '../core/intent.js';
@@ -16,7 +17,7 @@ import { ACTIVITIES } from './activities.js';
 import { lookUp } from './add.js';
 import { button, h, inDays, plural, show, toast, videoUrl } from './dom.js';
 import { icon } from './icons.js';
-import { citedText, iconButton, menu, pill, ring } from './parts.js';
+import { citedText, iconButton, menu, outside, pill, ring } from './parts.js';
 import { runQuestions } from './questions.js';
 
 const PHASE = { why: 'Why it matters', guess: 'Guess first', explain: 'Learn', practice: 'Practice', quiz: 'Quiz', wrap: 'Wrap up', review: 'Warm-up' };
@@ -24,8 +25,9 @@ const today = () => dayNumber(Date.now());
 const clean = (t) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/(https?:\/\/|www\.)\S+/g, '').replace(/[*_`#]{1,3}/g, '').trim();
 
 /** Links each sentence to the source sentence that backs it up. */
-export function cite(paragraphs, concepts, flagged = []) {
-  const pool = concepts.flatMap((c) => splitSentences(c.passage).map((q) => ({ conceptId: c.id, quote: q })));
+export function cite(paragraphs, concepts, flagged = [], found = []) {
+  const pool = [...concepts.flatMap((c) => splitSentences(c.passage).map((q) => ({ conceptId: c.id, quote: q }))),
+    ...found.flatMap((f) => splitSentences(f.text).map((q) => ({ url: f.url, site: f.site, quote: q })))];
   const cites = [];
   const lines = paragraphs.map((p) => splitSentences(p).map((t) => {
     if (flagged.includes(t)) return { t, f: true };
@@ -39,6 +41,9 @@ export function cite(paragraphs, concepts, flagged = []) {
   }));
   return { lines, cites };
 }
+
+/** The model was told to write NOT COVERED. Small models often say it in their own words instead. */
+export const notCovered = (t) => /^\W*not covered/i.test(t) || /\b(passage|sources?|text|material|notes|section)\b[^.!?]{0,40}\b(does not|doesn['’]t|do not|don['’]t|did not|never)\b[^.!?]{0,20}\b(cover|mention|say|answer|explain|contain|include|provide|discuss|describe|address|give|state|specify)|\bnot (covered|mentioned|discussed|explained|included|addressed) in (the|your|this)\b/i.test(t.split(/(?<=[.!?])\s/).slice(0, 2).join(' '));
 
 export function chatPanel(app, root) {
   const nb = app.nb; const { harness, learner } = app; const { policy } = harness;
@@ -68,6 +73,7 @@ export function chatPanel(app, root) {
   };
   /** Plain lines, with a leading label such as "Where you will use it:" in bold. */
   const para = (p) => { const m = p.match(/^(Where you will use it|One to remember it by|In your words):\s*(.*)$/s); return m ? h('p', {}, h('strong', {}, `${m[1]}. `), m[2]) : h('p', {}, p); };
+  const compared = (text) => (text ? h('p', {}, h('strong', {}, 'A way to picture it. '), text, h('span', { class: 'aside' }, ' (My own comparison, so it is only roughly true.)')) : null);
   const working = (text) => { show(busyLine, text ? [h('span', { class: 'spinner' }), text] : null); if (text && !mine()) toEnd(); };
 
   function render(m) {
@@ -77,7 +83,7 @@ export function chatPanel(app, root) {
     const plain = () => (m.lines ? m.lines.map((l) => l.map((x) => x.t).join(' ')).join('\n\n') : m.text || '');
     return h('div', { class: 'msg tutor' }, m.title ? h('h3', {}, m.title) : null,
       m.lines ? citedText(app, m.lines, m.cites || []) : (m.text || '').split('\n').filter(Boolean).map(para),
-      m.remember ? h('p', { class: 'remember' }, m.remember) : null, m.note ? h('p', { class: 'aside' }, m.note) : null,
+      compared(m.comparison), m.remember ? h('p', { class: 'remember' }, m.remember) : null, outside(m.from), m.note ? h('p', { class: 'aside' }, m.note) : null,
       m.item ? button('Open it in the Studio', () => app.studio.open(m.item)) : null,
       m.ask?.length ? h('div', { class: 'suggest' }, m.ask.map((q) => h('button', { type: 'button', onclick: () => send(q) }, q))) : null,
       m.lines ? h('div', { class: 'msgtools' }, pill('save', 'Save to notes', (e) => { app.studio.note(m.title || plain().split(/[.!?]/)[0].slice(0, 60), plain()); e.currentTarget.disabled = true; toast('Saved in the Studio.'); }, 'mini'), iconButton('copy', 'Copy', () => app.copy(plain()), 'small')) : null);
@@ -223,23 +229,28 @@ export function chatPanel(app, root) {
         h('div', { class: 'actions' }, button('No idea', () => pick(null))));
     },
 
-    async explain(step, c, s, again = false) {
-      wait(again ? 'Finding another way to say it…' : 'Writing the explanation…');
+    async explain(step, c, s, again = false, simpler = false) {
+      wait(again ? 'Looking in other sources for a new way to explain this…' : 'Writing the explanation…');
+      const said = s.item.said || '';
+      const fresh = again ? await elsewhere({ concept: c, previous: said, simpler, level: step.level }) : null;
+      if (!still(step)) return;
+      if (again && !fresh?.paragraphs) wait('Finding another way to say it…');
       if (s.phase === 0) app.content.prepare(c, step.level);
       let level = step.level; if (again && level > 1 && !app.llm) level -= 1;
       const reteach = c.needsReteach; if (again) c.needsReteach = true;
-      let x; try { x = await app.content.explain(c, level); } finally { c.needsReteach = reteach; }
+      let x = fresh?.paragraphs ? fresh : null; try { x ||= await app.content.explain(c, level); } finally { c.needsReteach = reteach; }
       if (!still(step)) return;
-      const { lines, cites } = cite(x.paragraphs, [c], x.flagged);
+      s.item.said = x.paragraphs.join(' ');
+      const { lines, cites } = cite(x.paragraphs, [c], x.flagged, x.from);
       const g = s.item.guess;
-      const note = [g ? (g.text === g.q.correct ? `Your guess was right: ${g.q.correct}.` : `The answer to the opening question is “${g.q.correct}”.`) : '', x.flagged?.length ? 'I could not find clear support for the dotted parts in your source, so check them.' : ''].filter(Boolean).join(' ');
+      const note = [g ? (g.text === g.q.correct ? `Your guess was right: ${g.q.correct}.` : `The answer to the opening question is “${g.q.correct}”.`) : '', x.flagged?.length ? 'I could not find clear support for the dotted parts, so check them.' : '', again && !x.from ? fresh.why : ''].filter(Boolean).join(' ');
       const speech = 'speechSynthesis' in window ? pill('ear', 'Listen', () => {
         if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-        speechSynthesis.speak(new SpeechSynthesisUtterance([...x.paragraphs, x.remember].join(' ')));
+        speechSynthesis.speak(new SpeechSynthesisUtterance([...x.paragraphs, x.comparison, x.remember].filter(Boolean).join(' ')));
       }) : null;
       const pic = app.pictureOf(c);
-      put(pic ? h('button', { type: 'button', class: 'lessonpic', 'aria-label': 'Open your picture', onclick: () => app.zoom(pic) }, h('img', { src: pic, alt: `Your picture for ${c.title}` })) : null, h('div', { class: 'reading' }, citedText(app, lines, cites)), x.remember ? h('p', { class: 'remember' }, x.remember) : null, note ? h('p', { class: 'aside' }, note) : null,
-        h('div', { class: 'actions' }, button('Got it', () => advance(null, { title: `${c.title}, explained`, lines, cites, remember: x.remember, note }), 'main'),
+      put(pic ? h('button', { type: 'button', class: 'lessonpic', 'aria-label': 'Open your picture', onclick: () => app.zoom(pic) }, h('img', { src: pic, alt: `Your picture for ${c.title}` })) : null, h('div', { class: 'reading' }, citedText(app, lines, cites)), compared(x.comparison), x.remember ? h('p', { class: 'remember' }, x.remember) : null, outside(x.from), note ? h('p', { class: 'aside' }, note) : null,
+        h('div', { class: 'actions' }, button('Got it', () => advance(null, { title: `${c.title}, explained`, lines, cites, remember: x.remember, comparison: x.comparison, from: x.from, note, about: c.id }), 'main'),
           button('Explain it another way', () => STEPS.explain(step, c, s, true)), speech));
     },
 
@@ -312,35 +323,104 @@ export function chatPanel(app, root) {
     },
   };
 
-  function command(name) {
+  function command(name, text = '') {
     const s = mine(); if (!s) return false; const step = s.step;
     if (name === 'stop') { s.step = { type: 'end', reason: 'stopped' }; draw(); return true; }
     if (name === 'break') { if (step?.type !== 'break') { s.step = { type: 'break', reason: 'asked' }; draw(); } return true; }
     if (name === 'quiz' || name === 'harder') { const i = s.phases.indexOf('quiz'); if (i > s.phase && step?.type !== 'break') { s.phase = i; s.step = null; app.openQuestion = null; draw(); return true; } return false; }
-    if (name === 'simpler' && step?.type === 'explain') { STEPS.explain(step, getConcept(learner, step.conceptId), s, true); return true; }
+    if (name === 'simpler' && step?.type === 'explain') { STEPS.explain(step, getConcept(learner, step.conceptId), s, true, !/another way|different/i.test(text)); return true; }
     return false;
   }
 
   /* What the student types */
 
+  /**
+   * Looks in other sources and explains from them. Returns { paragraphs, from, … },
+   * or { why } with a sentence saying why it could not.
+   */
+  const usedPages = new Map();
+  async function elsewhere({ question = null, concept = null, previous = '', simpler = false, level = 1 }) {
+    const key = concept?.id || question; const used = usedPages.get(key) || usedPages.set(key, { pages: new Set(), turn: 0 }).get(key);
+    const src = concept && learner.sources.find((x) => x.id === concept.sourceId);
+    const names = await app.content.terms(question || `Explain ${concept.title} another way`, concept);
+    const queries = [...names, question && !concept ? question.replace(/[?.!]+$/, '') : null, concept?.title, src?.url ? src.title : null];
+    const words = question ? contentWords(`${names[0] || ''} ${question}`) : contentWords(`${concept.title} ${concept.passage}`);
+    const mineAlready = learner.sources.map((x) => x.url).filter(Boolean);
+    const look = (skip) => research({ queries, words, skip: new Set([...mineAlready, ...skip]), need: question ? 2 : 4 });
+    let r = await look(used.pages);
+    if (!r.found.length && used.pages.size) r = await look([]); // every page was used, so explain those a new way
+    if (!r.found.length) return { why: r.reached ? 'I looked on Wikipedia, Simple English Wikipedia and Wikibooks, but did not find anything that fits.' : 'I could not reach Wikipedia or Wikibooks just now.' };
+    r.found.forEach((f) => used.pages.add(f.url));
+    const from = r.found.map(({ site, title, url, text }) => ({ site, title, url, text }));
+    // Without a model, or if it fails, show the most fitting sentences as they stand.
+    const excerpt = () => {
+      const about = new Set(question ? contentWords(question) : words);
+      const rate = (t) => contentWords(t).filter((w) => about.has(w)).length;
+      const pick = from.map((f) => { const all = splitSentences(f.text); const top = all.map((t, i) => [rate(t), i]).sort((a, b) => b[0] - a[0]).slice(0, question ? 2 : 4); return { f, n: top.reduce((n, x) => n + x[0], 0), t: top.map((x) => x[1]).sort((a, b) => a - b).map((i) => all[i]).join(' ') }; }).sort((a, b) => b.n - a.n)[0];
+      return { paragraphs: [pick.t], flagged: [], from: [pick.f] };
+    };
+    if (!app.llm) return excerpt();
+    const x = await app.content.explainNew({ question, concept, found: from, previous, turn: used.turn++, simpler, level });
+    if (!x) return excerpt();
+    return x.found ? { ...x, from } : { why: 'I looked in other sources too, and they do not answer this. A textbook or your teacher may.' };
+  }
+
+  /** Says what was found, with links. False if nothing was. */
+  async function tellFrom(opts) {
+    working('Looking in other sources…');
+    const x = await elsewhere(opts); working(null);
+    if (!x.paragraphs) { say({ text: x.why, about: opts.concept?.id, asked: opts.question }); return false; }
+    const { lines, cites } = cite(x.paragraphs, opts.concept ? [opts.concept] : [], x.flagged, x.from);
+    say({ lines, cites, comparison: x.comparison, remember: x.remember, from: x.from.map(({ text, ...f }) => f), about: opts.concept?.id, asked: opts.question, note: x.flagged?.length ? 'I could not find clear support for the dotted parts, so check them.' : '' });
+    return true;
+  }
+
+  /** "Explain it another way" or "use a different source": works out what "it" is first. */
+  async function again(text, simpler = false) {
+    const FILLER = /\b(can|could|would|you|please|explain|say|tell|teach|show|give|find|use|using|look|search|research|do|some|more|me|it|this|that|in|a|an|the|to|from|with|and|on|up|way|ways|another|different|differently|other|new|outside|better|source|sources|resource|resources|website|article|articles|textbook|book|online|web|internet|google|wikipedia|simpler|simply|again|i|don't|dont|get|understand|still|confused|im|i'm|too|hard|about|for|of|again|try|explanation|reference|references)\b/gi;
+    const topic = text.replace(/[’]/g, "'").replace(FILLER, ' ').replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+    const last = [...nb.thread].reverse().find((m) => m.who === 'tutor' && (m.about || m.asked));
+    const words = (m) => (m?.lines ? m.lines.map((l) => l.map((x) => x.t).join(' ')).join(' ') : '');
+    const s = mine();
+    if (contentWords(topic).length) {
+      const hit = search(topic, scope().concepts)[0];
+      await tellFrom({ question: text, concept: hit?.coverage >= 0.5 ? hit.concept : null, simpler }); return;
+    }
+    if (s?.step?.type === 'explain') { await STEPS.explain(s.step, getConcept(learner, s.step.conceptId), s, true, simpler); return; }
+    const concept = getConcept(learner, last?.about) || (s?.step?.conceptId && getConcept(learner, s.step.conceptId)) || (scope().concepts.length === 1 ? scope().concepts[0] : null);
+    if (!concept && !last?.asked) { say('Which part should I explain another way? Type its name, or open a section and ask again.'); return; }
+    await tellFrom({ question: last?.asked || null, concept, previous: words(last), simpler, level: concept?.level || 1 });
+  }
+
   async function answer(text) {
     const s = mine(); const here = s?.step?.conceptId ? getConcept(learner, s.step.conceptId) : null; const pool = scope().concepts;
     const found = search(text, pool, { boostId: here?.id }); const weak = !found.length || found[0].coverage < 0.34;
     const use = weak && here ? [here] : found.slice(0, 3).filter((x) => x.score > found[0].score * 0.45).map((x) => x.concept);
-    if (!use.length) { say(`I could not find that in your sources. If you want to learn it, say “teach me ${text.replace(/[?.!]+$/, '').slice(0, 60)}” and I will find material.`); return; }
+    const beyond = learner.prefs.lookOutside !== false; // the student can turn this off in Settings
+    if (!use.length) {
+      if (beyond) await tellFrom({ question: text }); else say(`I could not find that in your sources. If you want to learn it, say “teach me ${text.replace(/[?.!]+$/, '').slice(0, 60)}” and I will find material.`);
+      return;
+    }
+    const about = use[0].id;
     if (!app.llm) {
+      if (weak && beyond) { await tellFrom({ question: text, concept: here }); return; }
       const best = splitSentences(use[0].passage).map((x) => [support(text, x), x]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => x[1]);
       const r = cite(best.length ? best : keySentences(use[0].passage, 2), use);
-      say({ ...r, note: 'This is the closest part of your source. Turn on Llama in Settings for full answers.' }); return;
+      say({ ...r, about, asked: text, note: 'This is the closest part of your source. Turn on Llama in Settings for full answers.' }); return;
     }
     const task = harness.tasks.answer_student; let out = '';
     const p = h('p', {}, h('span', { class: 'spinner' })); const holder = h('div', { class: 'msg tutor' }, p); log.append(holder); if (s) toTop(holder); else toEnd();
     try {
       out = await app.llm.stream({ system: harness.system, maxTokens: task.maxTokens, temperature: 0.3, priority: 5,
         user: fill(task.prompt, { title: use.map((c) => c.title).join('; '), passage: use.map((c) => `${c.title}\n${c.passage}`).join('\n\n'), question: text, level_name: policy.levels[use[0].level].name }) },
-      (t) => { out += t; p.textContent = clean(out); });
+      (t) => { out += t; if (out.length > 60 && !notCovered(out)) p.textContent = clean(out); });
       holder.remove();
-      say({ ...cite(clean(out).split(/\n+/).filter(Boolean), use), note: weak ? 'Your sources may not cover this. Check it in a textbook.' : '' });
+      if (notCovered(out)) {
+        if (beyond) await tellFrom({ question: text, concept: use[0], level: use[0].level });
+        else say({ text: 'Your sources do not cover this. Ask me to look in other sources if you want me to.', about, asked: text });
+        return;
+      }
+      say({ ...cite(clean(out).split(/\n+/).filter(Boolean), use), about, asked: text, note: weak ? 'Your sources may not cover this. Ask me to look in other sources if you want more.' : '' });
     } catch (e) { holder.remove(); say(e.message, false); }
   }
 
@@ -372,14 +452,16 @@ export function chatPanel(app, root) {
       return;
     }
     const q = app.openQuestion;
+    if (it.kind === 'research' && !q) { await again(text); return; }
     if (it.kind === 'command') {
       if (it.name === 'video') { const c = mine()?.step?.conceptId ? getConcept(learner, mine().step.conceptId) : search(text, scope().concepts)[0]?.concept || scope().concepts[0]; if (c) window.open(videoUrl(c.title), '_blank', 'noopener'); say(c ? `I opened a video search for ${c.title}. I search instead of picking, because models make up links.` : 'Tell me which topic you want a video about.'); return; }
-      if (it.name !== 'hint' && command(it.name)) return;
+      if (it.name !== 'hint' && command(it.name, text)) return;
+      if (it.name === 'simpler' && !q) { await again(text, !/another way|different/i.test(text)); return; }
       if (it.name === 'quiz') { const item = await app.studio.make('quiz'); if (item) app.studio.open(item.id); return; }
       if (it.name === 'break' || it.name === 'stop') { say('We are not in a session right now.'); return; }
       if (it.name === 'hint' && !q) { say('There is no open question right now.'); return; }
     }
-    if (q) { working('Thinking of a hint…'); const x = await app.content.hint(q.concept, q.question, text); working(null); say({ title: 'Hint', text: x.text }); return; }
+    if (q) { working('Thinking of a hint…'); const x = await app.content.hint(q.concept, q.question, text); working(null); say({ title: 'Hint', text: x.text, note: it.kind === 'research' ? 'Answer this one first. Then ask me again and I will look in other sources.' : '' }); return; }
     await answer(text);
   }
 
@@ -398,7 +480,7 @@ export function chatPanel(app, root) {
 
   function drawChips() {
     const s = mine(); const type = s?.step?.type; const has = scope().concepts.length;
-    const set = s ? (type === 'explain' ? ['Explain it more simply', 'This is too easy'] : ['quiz', 'review', 'guess'].includes(type) ? ['Give me a hint'] : []).concat(type === 'break' ? [] : ['I need a break']) : has ? ['Quiz me', 'Make flashcards', 'Make a mind map', 'I have 20 minutes'] : [];
+    const set = s ? (type === 'explain' ? ['Explain it more simply', 'Use a different source', 'This is too easy'] : ['quiz', 'review', 'guess'].includes(type) ? ['Give me a hint'] : []).concat(type === 'break' ? [] : ['I need a break']) : has ? ['Quiz me', 'Make flashcards', 'Make a mind map', 'I have 20 minutes'] : [];
     show(chips, set.map((t) => h('button', { type: 'button', onclick: () => send(t) }, t)));
     const small = matchMedia('(max-width: 60rem)').matches;
     input.placeholder = small && (s || has) ? 'Ask me anything' : s ? 'Ask a question about this lesson' : has ? 'Ask about your sources, or tell me what to learn next' : 'What do you want to learn?';

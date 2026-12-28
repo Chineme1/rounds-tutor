@@ -55,11 +55,18 @@ export function ring(size = 22) {
   return { el, set: (share) => arc.setAttribute('stroke-dashoffset', around * (1 - Math.min(1, Math.max(0, share)))) };
 }
 
+/** Links can come from a restored backup, so only web addresses are followed. */
+const safeLink = (u) => (/^https:\/\//.test(u) ? u : '#');
+
+/** Says which outside pages were used. */
+export const outside = (from) => (from?.length ? h('p', { class: 'aside from' }, 'I also used ', from.map((f, i) => [i ? (i === from.length - 1 ? ' and ' : ', ') : '', h('a', { href: safeLink(f.url), target: '_blank', rel: 'noopener noreferrer' }, `“${f.title}” on ${f.site}`)]), ' (CC BY-SA). These are not your course material, so if they differ, go with your course.') : null);
+
 /** Lines of [{ t, c, f }]: text, citation number, and whether it is doubtful. */
 export function citedText(app, lines, cites) {
   return lines.map((line) => h('p', {}, line.map(({ t, c, f }) => [
     f ? h('span', { class: 'unsure', title: 'Not clearly in your source' }, t) : t,
-    c ? h('button', { type: 'button', class: 'cite', title: cites[c - 1].quote, 'aria-label': `Source ${c}`, onclick: () => app.openSource(cites[c - 1].conceptId, cites[c - 1].quote) }, String(c)) : null, ' ',
+    c && cites[c - 1].url ? h('a', { class: 'cite', href: safeLink(cites[c - 1].url), target: '_blank', rel: 'noopener noreferrer', title: `${cites[c - 1].site}: ${cites[c - 1].quote}`, 'aria-label': `Source ${c}, ${cites[c - 1].site}` }, String(c))
+      : c ? h('button', { type: 'button', class: 'cite', title: cites[c - 1].quote, 'aria-label': `Source ${c}`, onclick: () => app.openSource(cites[c - 1].conceptId, cites[c - 1].quote) }, String(c)) : null, ' ',
   ])));
 }
 
