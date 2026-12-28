@@ -5,6 +5,10 @@ import { wordCount } from '../core/text.js';
 import { button, h, show } from './dom.js';
 import { icon } from './icons.js';
 import { dialog, field, pill } from './parts.js';
+import { checkPages, isPicture, MAX_PICTURES, openPicture, prepare, readPictures } from './pictures.js';
+
+/** Camera and screenshot names say nothing useful. */
+const niceName = (n) => { const t = (n || '').replace(/\.\w+$/, '').replace(/[_-]+/g, ' ').trim(); return !t || /^(img|image|dsc|pxl|photo|screenshot|screen shot|unnamed)?[\s\d().apm:at]*$/i.test(t) || /^(screenshot|screen shot|img|pxl|dsc)\b/i.test(t) ? 'Notes from pictures' : t; };
 
 const MAX_BYTES = 60 * 1024 * 1024;
 
@@ -18,18 +22,27 @@ async function readPdf(file) {
       const { items } = await (await doc.getPage(i)).getTextContent();
       pages.push(items.filter((x) => 'str' in x).map((x) => ({ str: x.str, x: x.transform[4], y: x.transform[5], width: x.width, height: x.height || Math.abs(x.transform[3]) })));
     }
+    const text = pdfItemsToText(pages);
+    if (wordCount(text) >= 30 && wordCount(text) >= doc.numPages * 8) return { text };
+    // Hardly any text means the pages are pictures of text, so treat them as pictures.
+    const pictures = [];
+    for (let i = 1; i <= Math.min(doc.numPages, MAX_PICTURES); i++) {
+      const page = await doc.getPage(i); const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: 1600 / Math.max(base.width, base.height) });
+      const canvas = document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport }).promise;
+      pictures.push(prepare(canvas, canvas.width, canvas.height));
+    }
+    return { pictures, left: doc.numPages - pictures.length };
   } finally { await task.destroy(); }
-  const text = pdfItemsToText(pages);
-  if (wordCount(text) < 30) throw new Error('This PDF has no readable text. It is probably a scan. Run it through a text recognition (OCR) tool first.');
-  return text;
 }
 
 export async function readFile(file) {
   if (file.size > MAX_BYTES) throw new Error('That file is over 60 MB. Split it into chapters and add them one at a time.');
   const title = file.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' ');
-  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return { title, text: await readPdf(file) };
+  if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return { title, ...await readPdf(file) };
   if (/\.(txt|md|markdown)$/i.test(file.name) || file.type.startsWith('text/')) return { title, text: await file.text() };
-  throw new Error('Use a PDF, .txt or .md file. For Word or slides, save a copy as PDF first.');
+  throw new Error('Use a picture, PDF, .txt or .md file. For Word or slides, save a copy as PDF first.');
 }
 
 /** Finds an encyclopedia article, so a named topic still has a source to teach from. */
@@ -46,30 +59,44 @@ export async function lookUp(topic) {
   return { title: page.title, text: page.extract, url: `https://en.wikipedia.org/?curid=${hit.pageid}`, topic: true };
 }
 
-/** Opens the "Add sources" window. onSource gets { title, text, url }. */
-export function addDialog(app, onSource) {
+/** Opens the "Add sources" window. onSource gets { title, text, url }. `first` is files dropped or pasted into the chat. */
+export function addDialog(app, onSource, first = null) {
   dialog('Add sources', (body, close) => {
     const status = h('p', { class: 'aside', role: 'status' });
     const take = async (get) => {
       status.textContent = 'Reading…';
       try { await onSource(await get()); close(); } catch (e) { status.textContent = e.message; }
     };
+    /** Reads pictures, then shows them beside the text for the student to check. */
+    const pictures = async (list, title, problems) => {
+      const { pages, problems: more } = await readPictures(app, list, (n, all) => { status.textContent = `Reading ${all === 1 ? 'your picture' : `picture ${Math.min(n + 1, all)} of ${all}`}…`; });
+      problems.push(...more);
+      if (!pages.length) throw new Error(problems.splice(0).join(' ') || 'I could not read anything in this picture.');
+      checkPages(body, { title, pages, problems, onBack: home, zoom: (p) => app.zoom(p), onAdd: async (src) => { await onSource(src); close(); } });
+    };
     const files = async (list) => {
       if (!list.length) return;
       status.textContent = 'Reading…';
-      const problems = [];
-      for (const f of list) try { await onSource(await readFile(f)); } catch (e) { problems.push(`${f.name}: ${e.message}`); }
+      const problems = []; const shots = []; let title = '';
+      for (const f of list) {
+        try {
+          if (isPicture(f)) { if (shots.length < MAX_PICTURES) { shots.push(await openPicture(f)); title ||= niceName(f.name); } else problems.push(`Only the first ${MAX_PICTURES} pictures were used.`); continue; }
+          const src = await readFile(f);
+          if (src.pictures) { shots.push(...src.pictures.slice(0, MAX_PICTURES - shots.length)); title ||= src.title; if (src.left > 0) problems.push(`${f.name} is a scan, so only its first ${MAX_PICTURES} pages were read.`); } else await onSource(src);
+        } catch (e) { problems.push(`${f.name}: ${e.message}`); }
+      }
+      if (shots.length) { try { await pictures(shots, title, problems); return; } catch (e) { problems.push(e.message); } }
       if (problems.length) status.textContent = problems.join(' '); else close();
     };
-    const picker = h('input', { type: 'file', multiple: true, accept: '.pdf,.txt,.md,.markdown', class: 'hiddenfile', id: 'files', onchange: (e) => files([...e.target.files]) });
-    const drop = h('label', { class: 'drop', htmlFor: 'files' }, icon('upload', 28), h('strong', {}, 'Choose files or drop them here'), h('span', { class: 'aside' }, 'PDF, .txt or .md'));
+    const picker = h('input', { type: 'file', multiple: true, accept: 'image/*,.pdf,.txt,.md,.markdown', class: 'hiddenfile', id: 'files', onchange: (e) => files([...e.target.files]) });
+    const drop = h('label', { class: 'drop', htmlFor: 'files' }, icon('upload', 28), h('strong', {}, 'Choose files or drop them here'), h('span', { class: 'aside' }, 'Photos, screenshots, PDF, .txt or .md'));
     for (const n of ['dragover', 'dragenter']) drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('over'); });
     for (const n of ['dragleave', 'drop']) drop.addEventListener(n, () => drop.classList.remove('over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); files([...e.dataTransfer.files]); });
 
     const home = () => show(body, picker, drop,
       h('div', { class: 'choices' }, pill('paste', 'Paste notes', paste), pill('globe', 'Look up a topic', topic)), status,
-      app.usesServer() ? h('p', { class: 'aside' }, 'The sections you study are sent to the tutor server to write your lessons. Do not add patient information.') : null);
+      app.usesServer() ? h('p', { class: 'aside' }, 'The sections you study, and any pictures you add, are sent to the tutor server. Do not add anything that shows patient information.') : null);
     const paste = () => {
       const name = h('input', { type: 'text', id: 'p-name', maxLength: 120, placeholder: 'For example, Renal lecture 3' }); const text = h('textarea', { id: 'p-text', rows: 10 });
       show(body, field('p-name', 'Title', name), field('p-text', 'Notes', text), status, h('div', { class: 'actions end' }, button('Back', home), button('Add', () => take(async () => ({ title: name.value.trim() || 'My notes', text: text.value })), 'main')));
@@ -83,5 +110,6 @@ export function addDialog(app, onSource) {
       t.focus();
     };
     home();
-  });
+    if (first?.length) files(first);
+  }, { wide: true });
 }

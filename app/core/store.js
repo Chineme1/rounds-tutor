@@ -23,9 +23,31 @@ async function run(mode, fn) {
   } finally { db.close(); }
 }
 
-export const load = () => run('readonly', (s) => s.get(KEY));
-export const save = (learner) => run('readwrite', (s) => s.put(JSON.parse(JSON.stringify(learner)), KEY));
-export const clear = () => run('readwrite', (s) => s.delete(KEY));
+// Pictures are large and the record is saved often, so they are kept apart and
+// written only when the set of pictures changes.
+const PICS = 'pictures'; let written = null;
+const mark = (pics) => JSON.stringify(Object.entries(pics).map(([id, list]) => [id, list.map((p) => p.length)]));
+
+export function split(learner) {
+  const pics = Object.fromEntries(learner.sources.filter((s) => s.pictures?.length).map((s) => [s.id, s.pictures]));
+  return { pics, record: JSON.parse(JSON.stringify({ ...learner, sources: learner.sources.map(({ pictures, ...s }) => s) })) };
+}
+export function join(record, pics) {
+  for (const s of record?.sources || []) if (pics?.[s.id]) s.pictures = pics[s.id];
+  return record;
+}
+
+export async function load() {
+  const record = await run('readonly', (s) => s.get(KEY)); const pics = await run('readonly', (s) => s.get(PICS));
+  written = mark(pics || {});
+  return join(record, pics);
+}
+export async function save(learner) {
+  const { record, pics } = split(learner); const now = mark(pics);
+  await run('readwrite', (s) => { if (now !== written) s.put(pics, PICS); return s.put(record, KEY); });
+  written = now;
+}
+export async function clear() { await run('readwrite', (s) => s.clear()); written = null; }
 
 export function checkImport(data) {
   if (!data || data.version !== 1 || !Array.isArray(data.concepts) || !Array.isArray(data.sources) || typeof data.techniques !== 'object' || !data.prefs) {
@@ -35,6 +57,9 @@ export function checkImport(data) {
     if (typeof c.id !== 'string' || typeof c.title !== 'string' || typeof c.passage !== 'string' || !Array.isArray(c.bank)) {
       throw new Error('This backup is damaged: one of its concepts is incomplete.');
     }
+  }
+  for (const s of data.sources) {
+    if (s.pictures && !(Array.isArray(s.pictures) && s.pictures.every((p) => /^data:image\/jpeg;base64,/.test(p)))) throw new Error('This backup is damaged: one of its pictures is not a picture.');
   }
   return data;
 }

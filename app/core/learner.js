@@ -39,9 +39,9 @@ export function toQuestion(raw, origin) {
   };
 }
 
-export function createConcept({ id, title, type, passage, sourceId, origin, order, points, why, explain, activities, questions = [], videos }) {
+export function createConcept({ id, title, type, passage, sourceId, origin, order, points, why, explain, activities, questions = [], videos, pictureIndex }) {
   return {
-    id, title, type: type || null, passage, sourceId, origin, order, videos: videos || [],
+    id, title, type: type || null, passage, sourceId, origin, order, videos: videos || [], ...(pictureIndex >= 0 ? { pictureIndex } : {}),
     points: points || null, why: why || null, explain: explain || {}, activities: activities || {},
     bank: questions.map((q) => toQuestion(q, origin)),
     level: 1, firstDay: null, lessonDay: 0, reviewStep: -1, dueDay: null,

@@ -6,7 +6,8 @@
 // itself, limits sizes, and limits how fast one visitor can ask.
 
 export const DEFAULT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-export const LIMITS = { bodyChars: 30000, userChars: 16000, schemaChars: 4000, maxTokens: 600 };
+export const DEFAULT_VISION = '@cf/meta/llama-4-scout-17b-16e-instruct';
+export const LIMITS = { imageChars: 1400000, imageTokens: 2500, bodyChars: 30000, userChars: 16000, schemaChars: 4000, maxTokens: 600 };
 
 const reply = (status, body, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
@@ -39,6 +40,15 @@ export function readTask(text) {
   } };
 }
 
+/** Checks a request to read a picture. Only pictures sent in the request are accepted, never web addresses. */
+export function readPicture(text) {
+  if (text.length > LIMITS.imageChars + 200) return { problem: 'The picture is too large.' };
+  let b;
+  try { b = JSON.parse(text); } catch { return { problem: 'The request is not valid JSON.' }; }
+  if (typeof b?.image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]{40}/.test(b.image)) return { problem: 'The picture must be a JPEG, PNG or WebP file.' };
+  return { image: b.image };
+}
+
 /** The model's text, whichever of Cloudflare's reply shapes it came in. */
 export function textOf(result) {
   const r = result?.response ?? result?.choices?.[0]?.message?.content ?? '';
@@ -49,12 +59,13 @@ export function textOf(result) {
 export function explain(error) {
   const m = String(error?.message || error);
   if (/\b4006\b|daily free allocation|neurons/i.test(m)) return [429, 'quota', 'The free allowance for today is used up.'];
+  if (/\b(5028|5016|5007|410)\b|deprecated|no such model/i.test(m)) return [502, 'gone', 'This model is no longer offered, or its license has not been accepted.'];
   if (/JSON Mode couldn'?t be met|\b5025\b/i.test(m)) return [422, 'format', 'The model could not write in the format asked for.'];
   if (/capacity|\b3040\b|\b429\b|rate limit/i.test(m)) return [503, 'busy', 'The model is busy.'];
   return [502, 'failed', 'The model did not answer.'];
 }
 
-export async function handle(request, env, system) {
+export async function handle(request, env, system, imagePrompt = '') {
   const url = new URL(request.url);
   const origin = request.headers.get('Origin') || '';
   if (!origins(env).includes(origin)) return reply(403, { code: 'origin', message: 'This site is not allowed to use this server.' });
@@ -64,7 +75,8 @@ export async function handle(request, env, system) {
   }
 
   const model = env.MODEL || DEFAULT_MODEL;
-  const known = (request.method === 'GET' && url.pathname === '/health') || (request.method === 'POST' && url.pathname === '/complete');
+  const vision = env.VISION_MODEL || DEFAULT_VISION;
+  const known = (request.method === 'GET' && url.pathname === '/health') || (request.method === 'POST' && ['/complete', '/see'].includes(url.pathname));
   if (!known) return reply(404, { code: 'path', message: 'Not found.' }, cors);
 
   // Limited before the code is checked, so nobody can guess codes quickly.
@@ -75,7 +87,28 @@ export async function handle(request, env, system) {
   if (env.ACCESS_CODE && !(await sameText(request.headers.get('X-Access-Code') || '', env.ACCESS_CODE))) {
     return reply(401, { code: 'code', message: 'This server needs an access code.' }, cors);
   }
-  if (url.pathname === '/health') return reply(200, { ok: true, model }, cors);
+  if (url.pathname === '/health') return reply(200, { ok: true, model, vision }, cors);
+
+  const failed = (e) => {
+    const [status, code, message] = explain(e);
+    // Only the kind of error is logged, never what the student sent.
+    if (code === 'failed') console.error('model error', String(e?.name || 'Error'));
+    return reply(status, { code, message }, cors);
+  };
+
+  if (url.pathname === '/see') {
+    const { image, problem } = readPicture(await request.text());
+    if (problem) return reply(400, { code: 'picture', message: problem }, cors);
+    try {
+      const result = await env.AI.run(vision, {
+        messages: [{ role: 'user', content: [{ type: 'text', text: imagePrompt }, { type: 'image_url', image_url: { url: image } }] }],
+        max_tokens: LIMITS.imageTokens, temperature: 0,
+      });
+      // A full page can be longer than the reply may be. Say so, so the end is not lost in silence.
+      const cut = result?.usage?.completion_tokens >= LIMITS.imageTokens || result?.choices?.[0]?.finish_reason === 'length';
+      return reply(200, { text: textOf(result), cut }, cors);
+    } catch (e) { return failed(e); }
+  }
 
   const { task, problem } = readTask(await request.text());
   if (problem) return reply(400, { code: 'request', message: problem }, cors);
@@ -90,10 +123,5 @@ export async function handle(request, env, system) {
       return new Response(result, { headers: { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } });
     }
     return reply(200, { text: textOf(result) }, cors);
-  } catch (e) {
-    const [status, code, message] = explain(e);
-    // The message can hold no student text, so it is safe to log for the owner.
-    if (code === 'failed') console.error('model error', String(e?.name || 'Error'));
-    return reply(status, { code, message }, cors);
-  }
+  } catch (e) { return failed(e); }
 }

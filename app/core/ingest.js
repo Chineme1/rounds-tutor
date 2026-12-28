@@ -102,6 +102,21 @@ export function sectionize(raw, { title = 'My notes', size }) {
   });
 }
 
+/**
+ * Sections from a set of pictures. Each section remembers its picture, so the
+ * lesson can show it. A page with only a few words joins the one before it.
+ */
+export function sectionizePages(pages, { title, size }) {
+  const joined = [];
+  for (const p of pages) {
+    const last = joined[joined.length - 1];
+    if (last && (wordCount(p.text) < size.min || wordCount(last.text) < size.min)) last.text += `\n\n${p.text}`;
+    else joined.push({ ...p });
+  }
+  return joined.flatMap((p, i) => sectionize(p.text, { title: joined.length > 1 ? `${title}, page ${i + 1}` : title, size })
+    .map((s) => ({ ...s, pictureIndex: pages.findIndex((x) => x.picture === p.picture) })));
+}
+
 function guessTitle(passage, fallback, count) {
   if (count === 1) return fallback;
   const words = splitSentences(passage)[0].split(' ');

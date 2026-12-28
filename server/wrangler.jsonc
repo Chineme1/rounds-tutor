@@ -10,7 +10,9 @@
   "vars": {
     // Sites allowed to use this server, separated by commas. No path, no slash at the end.
     "ALLOWED_ORIGINS": "https://chineme1.github.io,http://localhost:8080",
-    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    // Reads pictures. The main model sees only text.
+    "VISION_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct"
   },
 
   // Requests one internet address may make each minute. A class on the same

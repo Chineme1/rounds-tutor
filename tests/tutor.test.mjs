@@ -9,6 +9,7 @@ import * as T from '../app/core/timeplan.js';
 import * as C from '../app/core/conductor.js';
 import { Content } from '../app/core/content.js';
 import { readIntent } from '../app/core/intent.js';
+import { sectionizePages } from '../app/core/ingest.js';
 import { schemaErrors } from '../app/core/schema.js';
 import { seededRandom } from '../app/core/text.js';
 import { connect, httpTransport, localTransport, UI_MIME } from '../app/mcp/client.js';
@@ -130,4 +131,25 @@ test('an outside MCP server: session, streamed replies, pages of tools, and its 
 test('an outside widget is sealed: only addresses it declared, and no way to break out of the rule', () => {
   const page = sealed('<!doctype html><script>1</script>', { resourceDomains: ['https://cdn.example.com', "https://a.com'; script-src *", 'http://plain.com', '*'], connectDomains: [] });
   assert.ok(page.indexOf('Content-Security-Policy') < page.indexOf('<script>')); assert.match(page, /https:\/\/cdn\.example\.com/); assert.ok(!page.includes('a.com')); assert.ok(!page.includes('plain.com')); assert.match(page, /connect-src 'none'/);
+});
+
+test('pictures become sections that remember their picture', () => {
+  const long = (w) => `# ${w}\n\n${`The ${w} moves blood through the body with every beat it makes. `.repeat(9)}`;
+  const s = sectionizePages([{ text: long('Heart'), picture: 'p0' }, { text: 'A short caption.', picture: 'p1' }, { text: long('Artery'), picture: 'p2' }], { title: 'Photos', size: P.model.sectionWords });
+  assert.deepEqual(s.map((x) => [x.title, x.pictureIndex]), [['Heart', 0], ['Artery', 2]]); assert.match(s[0].passage, /short caption/);
+  const l = L.createLearner(P, 1); L.addSource(l, { id: 's', title: 'x' }, s); assert.equal(l.concepts[1].pictureIndex, 2);
+});
+
+test('pictures are saved apart from the record and come back', async () => {
+  const { split, join, checkImport } = await import('../app/core/store.js');
+  const l = L.createLearner(P, 1); L.addSource(l, { id: 's', title: 'x', pictures: ['data:image/jpeg;base64,AA'] }, []);
+  const { record, pics } = split(l); assert.equal(record.sources[0].pictures, undefined); assert.equal(l.sources[0].pictures.length, 1);
+  assert.deepEqual(join(record, pics).sources[0].pictures, l.sources[0].pictures);
+  l.sources[0].pictures = ['https://evil.example/x.jpg']; assert.throws(() => checkImport(l), /picture/);
+});
+
+test('sentences with unreadable parts are left out', async () => {
+  const { withoutUnclear } = await import('../app/ui/pictures.js');
+  assert.equal(withoutUnclear('# Dose\n\nGive 2.5 mg daily. Then raise it to [unclear] mg. Check potassium.'), '# Dose\n\nGive 2.5 mg daily. Check potassium.');
+  assert.equal(withoutUnclear('Raise by 2.5 mg to [unclear] mg.\nNext line.'), 'Next line.');
 });

@@ -52,7 +52,7 @@ export function settingsDialog(app) {
     drawServers();
 
     show(body, h('section', {}, h('h3', {}, 'Llama'), status, bar,
-      app.serverUrl ? [h('p', { class: 'aside' }, 'Runs on the tutor server, so nothing is downloaded. The section you are studying and what you type are sent there. This tutor does not store them there.'), field('code', 'Access code (only if you were given one)', text('code', 'serverCode', { maxLength: 100 })), h('div', { class: 'actions' }, button('Connect', () => start('server'), 'main', { 'data-engine': true }), button('Turn off', () => { p.engine = 'none'; app.save(); app.stopEngine(); }))]
+      app.serverUrl ? [h('p', { class: 'aside' }, 'Runs on the tutor server, so nothing is downloaded. The section you are studying, what you type and any pictures you add are sent there. This tutor does not store them there.'), field('code', 'Access code (only if you were given one)', text('code', 'serverCode', { maxLength: 100 })), h('div', { class: 'actions' }, button('Connect', () => start('server'), 'main', { 'data-engine': true }), button('Turn off', () => { p.engine = 'none'; app.save(); app.stopEngine(); }))]
         : h('p', {}, 'No server is set up for this site yet. The README shows how to add one.'),
       h('details', { open: p.engine === 'browser' || p.engine === 'ollama' }, h('summary', {}, 'Run a model on this computer instead'),
         field('size', 'In this browser', h('select', { id: 'size', onchange: (e) => { p.browserModel = e.target.value; showNeeds(); app.save(); } }, Object.entries(BROWSER_MODELS).map(([k, m]) => h('option', { value: k, selected: p.browserModel === k }, `${m.label} (${m.size})`)))), needs,

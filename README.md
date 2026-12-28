@@ -13,7 +13,7 @@ Things you can type: "teach me photosynthesis", "I have 30 minutes", "let's star
 Students download nothing and need no account. There are two parts:
 
 - **The site**, on GitHub Pages. It runs the lessons and keeps each student's material and progress in their own browser.
-- **The server**, a small Cloudflare Worker that runs the model. It sees only the section being studied and what the student types, and it stores nothing.
+- **The server**, a small Cloudflare Worker that runs the model. It sees only the section being studied, what the student types and any pictures they add, and it stores nothing.
 
 ## Put it on GitHub Pages
 
@@ -33,6 +33,19 @@ Students download nothing and need no account. There are two parts:
 5. Your tutor is at `https://YOUR-NAME.github.io/rounds-tutor/`.
 
 Anything you commit is public. Do not commit textbooks, class notes or a backup of your progress. Add them inside the app instead, where they stay in your browser.
+
+## Pictures
+
+Students can add photos of notes, screenshots, diagrams and scanned PDFs, by choosing, dropping or pasting them. Up to 20 pictures or scanned pages can be read at once.
+
+1. The browser shrinks each picture and removes hidden data such as where a photo was taken.
+2. The server sends it to a second model that can see (`VISION_MODEL` in `server/wrangler.jsonc`), because the main model reads only text.
+3. The student checks the text beside the picture and fixes mistakes. Sentences still marked `[unclear]` are left out.
+4. From there the tutor works as it does with any other notes. The picture is saved in the student's browser and shown during the lesson.
+
+Picture reading works only with the server. A server deployed before this feature existed has to be deployed again. If Cloudflare withdraws the vision model, put another one that accepts pictures in `VISION_MODEL` and deploy.
+
+Pictures use the same daily allowance as everything else. Do not add pictures that show patient information.
 
 ## Set up the server
 
@@ -114,7 +127,7 @@ To compare two models, run `npm run eval -- --save`, then `npm run eval -- --mod
 | Widgets, and what they ask the model for | `harness/tools/` |
 | Ready-made concepts | `harness/concepts/` |
 
-New files also go in `harness/manifest.json`. After editing `harness/system/tutor.md`, run `npm run sync` and deploy the server again. Run `npm test` after each change. It says in plain words what is missing.
+New files also go in `harness/manifest.json`. After editing `harness/system/tutor.md` or `harness/system/tasks/read_image.md`, run `npm run sync` and deploy the server again. Run `npm test` after each change. It says in plain words what is missing.
 
 A new built-in widget needs two parts: a file in `harness/tools/` with a schema, and a screen in `app/ui/widgets.js`.
 

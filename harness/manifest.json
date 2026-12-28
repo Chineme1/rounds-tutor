@@ -12,7 +12,8 @@
     "grade_explanation",
     "answer_student",
     "give_hint",
-    "source_overview"
+    "source_overview",
+    "read_image"
   ],
   "tools": [
     "analogy_card",

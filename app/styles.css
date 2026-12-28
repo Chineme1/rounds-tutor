@@ -111,3 +111,8 @@ ul.sources { list-style: none; display: grid; gap: 0.2rem; } .sourcerow { displa
   .focus .tabs { display: none; } .topbar { padding-inline: 0.8rem; min-height: 3.4rem; gap: 0.4rem; } .topbar .engine { font-size: 0; padding: 0.6rem; margin: 0; background: none; } .engine::before { margin: 0 !important; } .nbtitle { font-size: 1.0625rem; } .column { padding: 1.1rem; } .composerwrap { padding: 0.25rem 0.7rem 0.7rem; } .chathead .headtools { display: none; } .duetag { top: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spinner { animation-duration: 2.5s; } }
+
+/* Pictures */
+.checkpage { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; align-items: start; } .checkpage img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; } .checkpage textarea { min-height: 100%; font-size: 0.9375rem; } .zoomed { width: 100%; border-radius: 14px; display: block; }
+.pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; } .pictures button, .lessonpic { border: 1px solid var(--line); border-radius: 12px; padding: 0; background: var(--raised); overflow: hidden; cursor: zoom-in; } .pictures img { width: 100%; height: 6.5rem; object-fit: cover; display: block; } .lessonpic { display: block; } .lessonpic img { max-width: 100%; max-height: 17rem; display: block; }
+@media (max-width: 40rem) { .checkpage { grid-template-columns: 1fr; } .checkpage img { max-height: 16rem; object-fit: contain; } }

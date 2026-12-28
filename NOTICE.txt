@@ -4,6 +4,11 @@ License: https://www.llama.com/llama3_3/license
 Acceptable use policy: https://www.llama.com/llama3_3/use-policy
 The tutor server runs it through Cloudflare Workers AI.
 
+Llama 4 is licensed under the Llama 4 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved.
+License: https://www.llama.com/llama4/license
+Acceptable use policy: https://www.llama.com/llama4/use-policy
+The tutor server uses it to read pictures.
+
 Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved.
 License: https://www.llama.com/llama3_1/license
 Acceptable use policy: https://www.llama.com/llama3_1/use-policy

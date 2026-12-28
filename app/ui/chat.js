@@ -237,7 +237,8 @@ export function chatPanel(app, root) {
         if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
         speechSynthesis.speak(new SpeechSynthesisUtterance([...x.paragraphs, x.remember].join(' ')));
       }) : null;
-      put(h('div', { class: 'reading' }, citedText(app, lines, cites)), x.remember ? h('p', { class: 'remember' }, x.remember) : null, note ? h('p', { class: 'aside' }, note) : null,
+      const pic = app.pictureOf(c);
+      put(pic ? h('button', { type: 'button', class: 'lessonpic', 'aria-label': 'Open your picture', onclick: () => app.zoom(pic) }, h('img', { src: pic, alt: `Your picture for ${c.title}` })) : null, h('div', { class: 'reading' }, citedText(app, lines, cites)), x.remember ? h('p', { class: 'remember' }, x.remember) : null, note ? h('p', { class: 'aside' }, note) : null,
         h('div', { class: 'actions' }, button('Got it', () => advance(null, { title: `${c.title}, explained`, lines, cites, remember: x.remember, note }), 'main'),
           button('Explain it another way', () => STEPS.explain(step, c, s, true)), speech));
     },
@@ -388,6 +389,11 @@ export function chatPanel(app, root) {
   }
   const grow = () => { input.style.height = 'auto'; if (input.scrollHeight) input.style.height = `${Math.min(input.scrollHeight, 160)}px`; sendBtn.disabled = !input.value.trim(); };
   input.addEventListener('input', grow);
+  // Pictures and files can be pasted or dropped straight into the chat.
+  const given = (e, data) => { const list = [...(data?.files || [])]; if (list.length) { e.preventDefault(); app.addSources(list); } };
+  input.addEventListener('paste', (e) => given(e, e.clipboardData));
+  root.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+  root.addEventListener('drop', (e) => given(e, e.dataTransfer));
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
 
   function drawChips() {
@@ -401,7 +407,7 @@ export function chatPanel(app, root) {
   let empty = null;
   function clearEmpty() { empty?.remove(); empty = null; }
   function welcome() {
-    empty = h('div', { class: 'welcome' }, h('h1', {}, 'What do you want to learn?'), h('p', {}, 'Name a topic below, or give me your notes. I will break it down, set the time, teach it, and check that it sticks.'),
+    empty = h('div', { class: 'welcome' }, h('h1', {}, 'What do you want to learn?'), h('p', {}, 'Name a topic below, or give me your notes: a PDF, a photo of your notebook, or a screenshot. I will break it down, set the time, teach it, and check that it sticks.'),
       h('div', { class: 'choices' }, pill('upload', 'Upload notes', () => app.addSources(), 'main'), ['How the kidney filters blood', 'Photosynthesis', 'Nuclear fission'].map((t) => pill(null, t, () => send(`Teach me ${t[0].toLowerCase()}${t.slice(1)}`)))));
     log.append(empty);
   }

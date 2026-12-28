@@ -73,6 +73,7 @@ export function sourcesPanel(app, root) {
     show(root, h('div', { class: 'panelhead' }, iconButton('back', 'Back to sources', list), h('h2', { class: 'clip' }, src.title), iconButton('left', 'Hide sources', () => app.collapse('sources', true), 'railbtn')),
       h('div', { class: 'panelbody readertext', tabIndex: 0 },
         src.note ? h('p', { class: 'aside' }, src.note) : null,
+        src.pictures?.length ? h('div', { class: 'pictures' }, src.pictures.map((p, i) => h('button', { type: 'button', 'aria-label': `Open picture ${i + 1}`, onclick: () => app.zoom(p) }, h('img', { src: p, alt: `Picture ${i + 1} of ${src.title}`, loading: 'lazy' })))) : null,
         src.url ? h('p', { class: 'aside' }, 'From ', h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer' }, 'Wikipedia'), ', shared under CC BY-SA 4.0.') : null, text));
     target?.scrollIntoView({ block: quote ? 'center' : 'start' });
   }

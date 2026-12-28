@@ -14,6 +14,8 @@ const MESSAGES = {
   origin: () => 'The tutor server does not recognize this site. Its owner needs to add this address to ALLOWED_ORIGINS.',
   code: () => 'The tutor server needs an access code. Enter it in Setup.',
   quota: () => `Llama has used up today’s shared allowance. It starts again at ${resetTime()}. Until then you can keep studying without it.`,
+  gone: () => 'Cloudflare no longer offers the model this needs. The owner of this tutor needs to choose another one in server/wrangler.jsonc.',
+  picture: () => 'The server could not accept this picture. Try a smaller one, or save it as a JPG.',
   slow: () => 'Too many requests in a short time. Wait a minute and try again.',
 };
 
@@ -49,21 +51,22 @@ export async function startServer({ url, code = '', timeoutSeconds, onTrouble, h
   const auth = { ...headers, ...(code ? { 'X-Access-Code': code } : {}) };
   const res = await fetch(`${base}/health`, { headers: auth, signal: AbortSignal.timeout(20000) }).catch(() => { throw failure('failed'); });
   if (!res.ok) throw await readError(res);
-  const { model } = await res.json();
+  const { model, vision } = await res.json();
 
   const queue = new Queue(3); const stopper = new AbortController();
   let dead = null;
 
   const send = async (r, onToken) => {
-    const res2 = await fetch(`${base}/complete`, {
+    const res2 = await fetch(`${base}/${r.image ? 'see' : 'complete'}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...auth },
       signal: AbortSignal.any([stopper.signal, AbortSignal.timeout(timeoutSeconds * 1000)]),
       // The server adds the tutor's rules itself, so they are not sent.
-      body: JSON.stringify({ user: r.user, schema: r.schema, maxTokens: r.maxTokens, temperature: r.temperature, stream: !!onToken }),
+      body: JSON.stringify(r.image ? { image: r.image } : { user: r.user, schema: r.schema, maxTokens: r.maxTokens, temperature: r.temperature, stream: !!onToken }),
     });
     if (!res2.ok) throw await readError(res2);
     if ((res2.headers.get('Content-Type') || '').includes('text/event-stream')) return readStream(res2.body, onToken);
-    const { text } = await res2.json();
+    const { text, cut } = await res2.json();
+    if (r.image) return { text: text || '', cut: !!cut };
     if (text) onToken?.(text);
     return text;
   };
@@ -87,6 +90,8 @@ export async function startServer({ url, code = '', timeoutSeconds, onTrouble, h
   return {
     name: label ? `Llama ${label[1]} ${label[2].toUpperCase()}` : 'Llama', where: 'on the tutor server',
     complete: (r) => call(r), stream: (r, onToken) => call(r, onToken),
+    // Older servers do not say they can read pictures, so the site does not offer it.
+    see: vision ? (r) => call({ image: r.image, priority: r.priority }) : null,
     stop() { queue.clear(); stopper.abort(); },
   };
 }

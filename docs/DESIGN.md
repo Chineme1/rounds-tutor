@@ -121,3 +121,9 @@ The other sources named in the technique files were cited from general knowledge
 2. Make packs for your real courses. Have a stronger model draft the questions, review them yourself, and save them in the format of `starter.json`. Reviewed questions beat anything a model writes live.
 3. Have a few students use it for two weeks. Compare what they remember on material studied with and without it.
 4. Try other models. Change `MODEL` in `server/wrangler.jsonc` to another Cloudflare model that supports JSON Mode, or change the Ollama model name, and run the eval again.
+
+## Pictures become text first
+
+The model that teaches cannot see. A second model turns each picture into text once, and the student checks that text beside the picture. After that every existing check (quotes, stray numbers, blind answers) works as it does for typed notes. Those checks compare against the text, so they cannot catch a misread label. That is why the student's check comes before anything is taught.
+
+Pictures are stored apart from the student's record, because the record is saved after almost every click.

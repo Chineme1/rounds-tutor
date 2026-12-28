@@ -3,7 +3,7 @@
 import { addTime, startSession } from './core/conductor.js';
 import { Content } from './core/content.js';
 import { loadHarness } from './core/harness.js';
-import { sectionize } from './core/ingest.js';
+import { sectionize, sectionizePages } from './core/ingest.js';
 import { addSource, createLearner, dayNumber, updateModelDefaults } from './core/learner.js';
 import { createNotebook, ensureNotebooks, getNotebook, scopeOf } from './core/notebook.js';
 import * as store from './core/store.js';
@@ -21,7 +21,7 @@ import { progressDialog, settingsDialog } from './ui/dialogs.js';
 import { h, s as svg, show, toast } from './ui/dom.js';
 import { homePage } from './ui/home.js';
 import { icon } from './ui/icons.js';
-import { iconButton, menu } from './ui/parts.js';
+import { dialog, iconButton, menu } from './ui/parts.js';
 import { playSound, SOUNDS } from './ui/sound.js';
 import { sourcesPanel } from './ui/sources.js';
 import { studioPanel } from './ui/studio.js';
@@ -98,10 +98,13 @@ const app = {
 
   /* Notebooks and material */
   newNotebook() { const nb = createNotebook(this.learner, { title: 'Untitled notebook', now: Date.now() }); this.save(); location.hash = `#/n/${nb.id}`; },
-  addSources() { const nb = this.nb; addDialog(this, (src) => this.addMaterial(src, { nb })); },
+  addSources(files = null) { const nb = this.nb; addDialog(this, (src) => this.addMaterial(src, { nb }), files); },
+  zoom(picture) { dialog('Your picture', (body) => show(body, h('img', { src: picture, alt: 'Your picture', class: 'zoomed' })), { wide: true }); },
+  pictureOf(concept) { return this.learner.sources.find((s) => s.id === concept.sourceId)?.pictures?.[concept.pictureIndex] || null; },
   /** Splits material into sections and hands it to the tutor. */
   async addMaterial(src, { minutes = null, nb = this.nb } = {}) {
-    let sections = sectionize(src.text, { title: src.title, size: this.harness.policy.model.sectionWords });
+    const size = this.harness.policy.model.sectionWords;
+    let sections = src.pages ? sectionizePages(src.pages, { title: src.title, size }) : sectionize(src.text, { title: src.title, size });
     let skipped = 0;
     if (src.topic) {
       const core = sections.filter((x, i) => i === 0 || !SIDE.test(x.title)).slice(0, this.harness.policy.topicSections);
@@ -111,7 +114,8 @@ const app = {
     const taken = new Set(this.learner.concepts.map((c) => c.id));
     const fresh = sections.map((x) => ({ ...x, id: `${nb.id}-${x.id}`, origin: 'upload' })).filter((x) => !taken.has(x.id));
     if (!fresh.length) throw new Error('This material is already here.');
-    const source = { id: `src-${hash(src.title + Date.now())}`, title: src.title, url: src.url || null, addedAt: Date.now(), notebookId: nb.id };
+    const source = { id: `src-${hash(src.title + Date.now())}`, title: src.title, url: src.url || null, addedAt: Date.now(), notebookId: nb.id,
+      ...(src.pages ? { pictures: src.pages.map((p) => p.picture), note: 'Read from your pictures by AI. If something looks wrong, trust the picture.' } : {}) };
     addSource(this.learner, source, fresh);
     if (!nb.named) { nb.title = src.title; nb.named = true; }
     this.save();

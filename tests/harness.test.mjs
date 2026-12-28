@@ -11,7 +11,7 @@ const h = await readHarness();
 const TYPES = ['process', 'comparison', 'structure', 'quantity', 'idea'];
 
 test('every task has a prompt, and a schema unless it writes plain text', () => {
-  const plain = ['answer_student', 'give_hint', 'grade_explanation'];
+  const plain = ['answer_student', 'give_hint', 'grade_explanation', 'read_image'];
   for (const t of Object.values(h.tasks)) {
     assert.ok(t.prompt.length > 40, `${t.id} has no Prompt section`);
     if (!plain.includes(t.id)) assert.ok(t.schema, `${t.id} has no Schema section`);
@@ -23,9 +23,10 @@ test('the system prompt stays short enough for a small model', () => {
 });
 
 test('the longest section plus the longest prompt fits in the model context', () => {
-  // About 1.6 tokens per word for dense medical text.
-  const words = Math.max(...[...Object.values(h.tasks), ...Object.values(h.tools)].map((t) => wordCount(t.prompt)));
-  const reply = Math.max(...[...Object.values(h.tasks), ...Object.values(h.tools)].map((t) => t.maxTokens));
+  // About 1.6 tokens per word for dense medical text. Pictures are read by another model, so that task is left out.
+  const tasks = Object.values(h.tasks).filter((x) => x.id !== 'read_image');
+  const words = Math.max(...[...tasks, ...Object.values(h.tools)].map((t) => wordCount(t.prompt)));
+  const reply = Math.max(...[...tasks, ...Object.values(h.tools)].map((t) => t.maxTokens));
   const total = (wordCount(h.system) + words + h.policy.model.sectionWords.max + 150) * 1.6 + reply;
   assert.ok(total < h.policy.model.contextTokens * 0.75, `worst case is about ${Math.round(total)} tokens`);
 });
