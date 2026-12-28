@@ -116,3 +116,7 @@ ul.sources { list-style: none; display: grid; gap: 0.2rem; } .sourcerow { displa
 .checkpage { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; align-items: start; } .checkpage img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; } .checkpage textarea { min-height: 100%; font-size: 0.9375rem; } .zoomed { width: 100%; border-radius: 14px; display: block; }
 .pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; } .pictures button, .lessonpic { border: 1px solid var(--line); border-radius: 12px; padding: 0; background: var(--raised); overflow: hidden; cursor: zoom-in; } .pictures img { width: 100%; height: 6.5rem; object-fit: cover; display: block; } .lessonpic { display: block; } .lessonpic img { max-width: 100%; max-height: 17rem; display: block; }
 @media (max-width: 40rem) { .checkpage { grid-template-columns: 1fr; } .checkpage img { max-height: 16rem; object-fit: contain; } }
+
+/* An analogy, kept apart from the facts */
+.analogy { background: var(--raised); border-radius: 14px; padding: 0.9rem 1.1rem; margin: 0.4rem 0 1rem; } .analogy p { margin: 0.4rem 0; }
+.analogy dl { margin: 0.6rem 0; display: grid; gap: 0.35rem; } .analogy dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; border-top: 1px solid var(--line); padding-top: 0.35rem; } .analogy dt { font-weight: 600; } .analogy dd { margin: 0; }

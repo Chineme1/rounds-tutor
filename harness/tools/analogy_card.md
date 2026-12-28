@@ -11,7 +11,10 @@ Shows a comparison with something familiar, matches the parts one by one, then a
 The idea is new and abstract, and the student is at level 1 or 2.
 
 ## Prompt
-Give ONE everyday analogy for "{{title}}". Use a home, kitchen, traffic, sport or plumbing example.
+Give ONE everyday analogy for "{{title}}".
+
+HOW TO MAKE A GOOD ONE:
+{{guide}}
 
 PASSAGE:
 {{passage}}

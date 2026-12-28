@@ -36,7 +36,7 @@ Anything you commit is public. Do not commit textbooks, class notes or a backup 
 
 ## Other sources
 
-When the student's sources do not answer a question, or they ask for "another way" or "a different source", the tutor looks on Simple English Wikipedia, Wikipedia and Wikibooks. It explains from what it finds, in a different style each time, and links to the pages it used. A comparison marked as the tutor's own is the one part that does not come from a source.
+When the student's sources do not answer a question, or they ask for "another way" or "a different source", the tutor looks on Simple English Wikipedia, Wikipedia and Wikibooks. It explains from what it finds and links to the pages it used. Each time it follows a different guide from `harness/teaching/ways/`. An analogy is the one part that does not come from a source, so it is shown apart from the facts and marked as the tutor's own.
 
 Lessons still start from the student's own material, and quizzes are written only from it. Students can turn off automatic lookups in **Settings**. Only a short search phrase is sent to these sites. The code is in `app/core/research.js`.
 
@@ -127,6 +127,7 @@ To compare two models, run `npm run eval -- --save`, then `npm run eval -- --mod
 
 | To change | Edit |
 |---|---|
+| How it explains something another way (analogies, examples, what goes wrong and so on) | `harness/teaching/ways/`. Its README shows how to add one |
 | Levels, pass marks, review gaps, break rules, lesson times | `harness/policy.json` |
 | What the model is told | `harness/system/` |
 | Teaching techniques | `harness/teaching/techniques/` |

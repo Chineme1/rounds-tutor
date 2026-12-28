@@ -132,6 +132,6 @@ Pictures are stored apart from the student's record, because the record is saved
 
 At first the tutor used only the student's sources. That kept it from inventing, but when a source was thin or its wording did not click, the tutor had nothing else to offer. It now looks up other pages and gives the model both. The rule is still "say only what a passage backs up"; there are just more passages. Each page part has to share enough words with the topic, or it is dropped.
 
-The model is shown its earlier explanation and told how to approach the new one (purpose first, one example, what goes wrong, chain of causes). Without that it repeats itself.
+The model is shown its earlier explanation and given one guide from `harness/teaching/ways/` with steps and a good example. Without that it repeats itself. The guide is chosen by the kind of material, what has already been tried on it, and how this student did on quizzes after each way.
 
 Quizzes still come only from the student's material, because that is what their course will test.

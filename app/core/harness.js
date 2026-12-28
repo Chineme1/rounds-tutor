@@ -36,6 +36,11 @@ export function toTechnique({ meta, sections }) {
   };
 }
 
+export function toWay({ meta, sections }) {
+  const how = sections['How to do it'] || ''; const example = sections['Good example'] || '';
+  return { id: meta.id, name: meta.name, types: list(meta.types), asks: list(meta.asks), source: meta.source || '', how, example, watch: sections['What to watch for'] || '', guide: `${how}\n\nGOOD EXAMPLE\n${example}` };
+}
+
 export function toTask({ meta, sections, schema }) {
   return {
     id: meta.id, name: meta.name, madeBy: meta.made_by || 'model',
@@ -55,6 +60,7 @@ export function assemble({ policy, manifest, files, packs }) {
     tasks: byId(manifest.tasks, 'system/tasks', toTask),
     tools: byId(manifest.tools, 'tools', toTask),
     techniques: byId(manifest.techniques, 'teaching/techniques', toTechnique),
+    ways: byId(manifest.ways, 'teaching/ways', toWay),
   };
 }
 
@@ -64,6 +70,7 @@ export function harnessPaths(manifest) {
     ...manifest.tasks.map((t) => `system/tasks/${t}.md`),
     ...manifest.tools.map((t) => `tools/${t}.md`),
     ...manifest.techniques.map((t) => `teaching/techniques/${t}.md`),
+    ...manifest.ways.map((t) => `teaching/ways/${t}.md`),
   ];
 }
 

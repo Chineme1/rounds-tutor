@@ -39,7 +39,7 @@ test('a new explanation may use facts from the other source, but not made-up one
   const c = new Content({ harness, llm: { complete: async (x) => { seen.push(x.user); return JSON.stringify(replies.shift()); } } });
   const concept = { title: 'Renin', passage: 'Renin is released when blood pressure falls.' };
   const found = [{ site: 'Wikipedia', title: 'Renin', url: 'https://en.wikipedia.org/?curid=2', text: 'Renin starts a chain that makes angiotensin, which narrows the blood vessels.' }];
-  const good = { found: 'yes', paragraphs: ['Renin starts a chain that makes angiotensin. Angiotensin narrows the blood vessels.'], remember: 'Renin starts the chain that narrows the blood vessels.', comparison: 'It is like a thermostat that notices a drop and turns on the heat.' };
+  const good = { found: 'yes', paragraphs: ['Renin starts a chain that makes angiotensin. Angiotensin narrows the blood vessels.'], remember: 'Renin starts the chain that narrows the blood vessels.' };
   replies.push({ ...good, paragraphs: ['Renin raises pressure by 47 points and narrows the blood vessels.'] }, good);
   const r = await c.explainNew({ concept, found, previous: 'Low pressure releases it.' });
   assert.equal(seen.length, 2); assert.match(seen[0], /EARLIER EXPLANATION[^]*Low pressure releases it/); assert.match(r.paragraphs[0], /angiotensin/); assert.deepEqual(r.flagged, []);

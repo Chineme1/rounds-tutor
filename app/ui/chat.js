@@ -10,6 +10,7 @@ import { search } from '../core/retrieve.js';
 import { support, strayNumbers } from '../core/grounding.js';
 import { readIntent } from '../core/intent.js';
 import { keySentences } from '../core/ingest.js';
+import { askedWay, creditWay, pickWay } from '../core/ways.js';
 import { rankTechniques, recordLesson, statsFor } from '../core/selector.js';
 import { contentWords, splitSentences } from '../core/text.js';
 import { clockText, learnPace, makeAgenda } from '../core/timeplan.js';
@@ -73,7 +74,9 @@ export function chatPanel(app, root) {
   };
   /** Plain lines, with a leading label such as "Where you will use it:" in bold. */
   const para = (p) => { const m = p.match(/^(Where you will use it|One to remember it by|In your words):\s*(.*)$/s); return m ? h('p', {}, h('strong', {}, `${m[1]}. `), m[2]) : h('p', {}, p); };
-  const compared = (text) => (text ? h('p', {}, h('strong', {}, 'A way to picture it. '), text, h('span', { class: 'aside' }, ' (My own comparison, so it is only roughly true.)')) : null);
+  /** An analogy is the tutor's own, so it is always shown apart from the facts, with its limits. */
+  const compared = (a) => (a ? h('div', { class: 'analogy' }, h('strong', {}, 'Think of it like this'), h('p', {}, a.text),
+    h('dl', {}, a.pairs.map((p) => h('div', {}, h('dt', {}, p.real), h('dd', {}, p.like)))), h('p', {}, h('strong', {}, 'Where it breaks down. '), a.breaks), h('p', { class: 'aside' }, 'I made this comparison myself. The facts are in the text.')) : null);
   const working = (text) => { show(busyLine, text ? [h('span', { class: 'spinner' }), text] : null); if (text && !mine()) toEnd(); };
 
   function render(m) {
@@ -81,9 +84,9 @@ export function chatPanel(app, root) {
     if (m.kind === 'plan') return h('div', { class: 'msg tutor planmsg' });
     if (m.kind === 'recap') return h('div', { class: 'msg recap' }, icon(m.ok === false ? 'flip' : 'check', 16), h('span', {}, m.text));
     const plain = () => (m.lines ? m.lines.map((l) => l.map((x) => x.t).join(' ')).join('\n\n') : m.text || '');
-    return h('div', { class: 'msg tutor' }, m.title ? h('h3', {}, m.title) : null,
+    return h('div', { class: 'msg tutor' }, m.title ? h('h3', {}, m.title) : null, compared(m.analogy),
       m.lines ? citedText(app, m.lines, m.cites || []) : (m.text || '').split('\n').filter(Boolean).map(para),
-      compared(m.comparison), m.remember ? h('p', { class: 'remember' }, m.remember) : null, outside(m.from), m.note ? h('p', { class: 'aside' }, m.note) : null,
+      m.remember ? h('p', { class: 'remember' }, m.remember) : null, outside(m.from), m.note ? h('p', { class: 'aside' }, m.note) : null,
       m.item ? button('Open it in the Studio', () => app.studio.open(m.item)) : null,
       m.ask?.length ? h('div', { class: 'suggest' }, m.ask.map((q) => h('button', { type: 'button', onclick: () => send(q) }, q))) : null,
       m.lines ? h('div', { class: 'msgtools' }, pill('save', 'Save to notes', (e) => { app.studio.note(m.title || plain().split(/[.!?]/)[0].slice(0, 60), plain()); e.currentTarget.disabled = true; toast('Saved in the Studio.'); }, 'mini'), iconButton('copy', 'Copy', () => app.copy(plain()), 'small')) : null);
@@ -229,10 +232,11 @@ export function chatPanel(app, root) {
         h('div', { class: 'actions' }, button('No idea', () => pick(null))));
     },
 
-    async explain(step, c, s, again = false, simpler = false) {
-      wait(again ? 'Looking in other sources for a new way to explain this…' : 'Writing the explanation…');
+    async explain(step, c, s, again = false, want = null) {
+      if (again && s.item.way) creditWay(learner, s.item.way, 0); // it did not land
+      wait(again ? 'Finding a new way to explain this…' : 'Writing the explanation…');
       const said = s.item.said || '';
-      const fresh = again ? await elsewhere({ concept: c, previous: said, simpler, level: step.level }) : null;
+      const fresh = again ? await elsewhere({ concept: c, previous: said, want, level: step.level }) : null;
       if (!still(step)) return;
       if (again && !fresh?.paragraphs) wait('Finding another way to say it…');
       if (s.phase === 0) app.content.prepare(c, step.level);
@@ -240,18 +244,19 @@ export function chatPanel(app, root) {
       const reteach = c.needsReteach; if (again) c.needsReteach = true;
       let x = fresh?.paragraphs ? fresh : null; try { x ||= await app.content.explain(c, level); } finally { c.needsReteach = reteach; }
       if (!still(step)) return;
-      s.item.said = x.paragraphs.join(' ');
+      s.item.said = x.paragraphs.join(' '); s.item.way = x.way || null;
       const { lines, cites } = cite(x.paragraphs, [c], x.flagged, x.from);
       const g = s.item.guess;
-      const note = [g ? (g.text === g.q.correct ? `Your guess was right: ${g.q.correct}.` : `The answer to the opening question is “${g.q.correct}”.`) : '', x.flagged?.length ? 'I could not find clear support for the dotted parts, so check them.' : '', again && !x.from ? fresh.why : ''].filter(Boolean).join(' ');
+      const note = [g ? (g.text === g.q.correct ? `Your guess was right: ${g.q.correct}.` : `The answer to the opening question is “${g.q.correct}”.`) : '', x.flagged?.length ? 'I could not find clear support for the dotted parts, so check them.' : '', again ? fresh?.why || '' : ''].filter(Boolean).join(' ');
       const speech = 'speechSynthesis' in window ? pill('ear', 'Listen', () => {
         if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-        speechSynthesis.speak(new SpeechSynthesisUtterance([...x.paragraphs, x.comparison, x.remember].filter(Boolean).join(' ')));
+        speechSynthesis.speak(new SpeechSynthesisUtterance([x.analogy?.text, ...x.paragraphs, x.remember].filter(Boolean).join(' ')));
       }) : null;
       const pic = app.pictureOf(c);
-      put(pic ? h('button', { type: 'button', class: 'lessonpic', 'aria-label': 'Open your picture', onclick: () => app.zoom(pic) }, h('img', { src: pic, alt: `Your picture for ${c.title}` })) : null, h('div', { class: 'reading' }, citedText(app, lines, cites)), compared(x.comparison), x.remember ? h('p', { class: 'remember' }, x.remember) : null, outside(x.from), note ? h('p', { class: 'aside' }, note) : null,
-        h('div', { class: 'actions' }, button('Got it', () => advance(null, { title: `${c.title}, explained`, lines, cites, remember: x.remember, comparison: x.comparison, from: x.from, note, about: c.id }), 'main'),
-          button('Explain it another way', () => STEPS.explain(step, c, s, true)), speech));
+      put(pic ? h('button', { type: 'button', class: 'lessonpic', 'aria-label': 'Open your picture', onclick: () => app.zoom(pic) }, h('img', { src: pic, alt: `Your picture for ${c.title}` })) : null, x.way ? h('p', { class: 'aside' }, harness.ways[x.way].name) : null, compared(x.analogy), h('div', { class: 'reading' }, citedText(app, lines, cites)), x.remember ? h('p', { class: 'remember' }, x.remember) : null, outside(x.from), note ? h('p', { class: 'aside' }, note) : null,
+        h('div', { class: 'actions' }, button('Got it', () => advance(null, { title: `${c.title}, explained`, lines, cites, remember: x.remember, analogy: x.analogy, from: x.from, note, about: c.id }), 'main'),
+          button('Explain it another way', () => STEPS.explain(step, c, s, true)),
+          app.llm ? menu(pill('spark', 'Choose how', () => {}), () => Object.values(harness.ways).map((w) => ['spark', w.name, () => STEPS.explain(step, c, s, true, w.id)])) : null, speech));
     },
 
     async practice(step, c, s) {
@@ -280,7 +285,7 @@ export function chatPanel(app, root) {
       if (!s.item.quiz) { wait('Writing your quiz and checking it…'); const items = await app.content.quiz(c, step.level); if (!still(step)) return; s.item.quiz = items; app.save(); }
       if (!s.item.quiz.length) { advance({ right: 0, total: 0 }, { kind: 'recap', ok: false, text: `${c.title} is too short for a quiz, so I set it aside.` }); return; }
       const box = h('div', { class: 'stage' }); put(s.item.place ? null : h('p', {}, 'Now show me what you know.'), box);
-      runQuestions(app, box, { concept: c, items: s.item.quiz, state: (s.item.place ||= {}), today: today(), onDone: (r) => { s.item.score = r; advance(r, r.total ? { kind: 'recap', ok: r.right / r.total >= policy.levels[step.level].passRatio, text: `Quiz: ${r.right} of ${r.total} on the first try` } : null); } });
+      runQuestions(app, box, { concept: c, items: s.item.quiz, state: (s.item.place ||= {}), today: today(), onDone: (r) => { s.item.score = r; if (s.item.way && r.total) { creditWay(learner, s.item.way, r.right / r.total); s.item.way = null; } advance(r, r.total ? { kind: 'recap', ok: r.right / r.total >= policy.levels[step.level].passRatio, text: `Quiz: ${r.right} of ${r.total} on the first try` } : null); } });
     },
 
     async wrap(step, c, s) {
@@ -328,7 +333,7 @@ export function chatPanel(app, root) {
     if (name === 'stop') { s.step = { type: 'end', reason: 'stopped' }; draw(); return true; }
     if (name === 'break') { if (step?.type !== 'break') { s.step = { type: 'break', reason: 'asked' }; draw(); } return true; }
     if (name === 'quiz' || name === 'harder') { const i = s.phases.indexOf('quiz'); if (i > s.phase && step?.type !== 'break') { s.phase = i; s.step = null; app.openQuestion = null; draw(); return true; } return false; }
-    if (name === 'simpler' && step?.type === 'explain') { STEPS.explain(step, getConcept(learner, step.conceptId), s, true, !/another way|different/i.test(text)); return true; }
+    if (name === 'simpler' && step?.type === 'explain') { STEPS.explain(step, getConcept(learner, step.conceptId), s, true, askedWay(harness.ways, text) || (/another way|different/i.test(text) ? null : 'simple')); return true; }
     return false;
   }
 
@@ -339,8 +344,8 @@ export function chatPanel(app, root) {
    * or { why } with a sentence saying why it could not.
    */
   const usedPages = new Map();
-  async function elsewhere({ question = null, concept = null, previous = '', simpler = false, level = 1 }) {
-    const key = concept?.id || question; const used = usedPages.get(key) || usedPages.set(key, { pages: new Set(), turn: 0 }).get(key);
+  async function elsewhere({ question = null, concept = null, previous = '', want = null, level = 1 }) {
+    const key = concept?.id || question; const used = usedPages.get(key) || usedPages.set(key, { pages: new Set(), ways: [] }).get(key);
     const src = concept && learner.sources.find((x) => x.id === concept.sourceId);
     const names = await app.content.terms(question || `Explain ${concept.title} another way`, concept);
     const queries = [...names, question && !concept ? question.replace(/[?.!]+$/, '') : null, concept?.title, src?.url ? src.title : null];
@@ -349,7 +354,9 @@ export function chatPanel(app, root) {
     const look = (skip) => research({ queries, words, skip: new Set([...mineAlready, ...skip]), need: question ? 2 : 4 });
     let r = await look(used.pages);
     if (!r.found.length && used.pages.size) r = await look([]); // every page was used, so explain those a new way
-    if (!r.found.length) return { why: r.reached ? 'I looked on Wikipedia, Simple English Wikipedia and Wikibooks, but did not find anything that fits.' : 'I could not reach Wikipedia or Wikibooks just now.' };
+    const missing = r.found.length ? '' : r.reached ? 'I looked on Wikipedia, Simple English Wikipedia and Wikibooks, but did not find anything that fits.' : 'I could not reach Wikipedia or Wikibooks just now.';
+    // The student's own notes can still be explained a new way.
+    if (missing && !(concept && app.llm)) return { why: missing };
     r.found.forEach((f) => used.pages.add(f.url));
     const from = r.found.map(({ site, title, url, text }) => ({ site, title, url, text }));
     // Without a model, or if it fails, show the most fitting sentences as they stand.
@@ -360,9 +367,11 @@ export function chatPanel(app, root) {
       return { paragraphs: [pick.t], flagged: [], from: [pick.f] };
     };
     if (!app.llm) return excerpt();
-    const x = await app.content.explainNew({ question, concept, found: from, previous, turn: used.turn++, simpler, level });
-    if (!x) return excerpt();
-    return x.found ? { ...x, from } : { why: 'I looked in other sources too, and they do not answer this. A textbook or your teacher may.' };
+    if (concept && !concept.type) await app.content.map(concept);
+    const way = want || pickWay(harness.ways, learner, { type: concept?.type, used: used.ways }); used.ways.push(way);
+    const x = await app.content.explainNew({ question, concept, found: from, previous, way, level });
+    if (!x) return from.length ? excerpt() : { why: missing };
+    return x.found ? { ...x, from, why: missing } : { why: missing || 'I looked in other sources too, and they do not answer this. A textbook or your teacher may.' };
   }
 
   /** Says what was found, with links. False if nothing was. */
@@ -371,25 +380,27 @@ export function chatPanel(app, root) {
     const x = await elsewhere(opts); working(null);
     if (!x.paragraphs) { say({ text: x.why, about: opts.concept?.id, asked: opts.question }); return false; }
     const { lines, cites } = cite(x.paragraphs, opts.concept ? [opts.concept] : [], x.flagged, x.from);
-    say({ lines, cites, comparison: x.comparison, remember: x.remember, from: x.from.map(({ text, ...f }) => f), about: opts.concept?.id, asked: opts.question, note: x.flagged?.length ? 'I could not find clear support for the dotted parts, so check them.' : '' });
+    say({ lines, cites, analogy: x.analogy, remember: x.remember, from: x.from.map(({ text, ...f }) => f), about: opts.concept?.id, asked: opts.question, note: [x.why ? `${x.why} This is from your own sources.` : '', x.flagged?.length ? 'I could not find clear support for the dotted parts, so check them.' : ''].filter(Boolean).join(' ') });
     return true;
   }
 
   /** "Explain it another way" or "use a different source": works out what "it" is first. */
-  async function again(text, simpler = false) {
-    const FILLER = /\b(can|could|would|you|please|explain|say|tell|teach|show|give|find|use|using|look|search|research|do|some|more|me|it|this|that|in|a|an|the|to|from|with|and|on|up|way|ways|another|different|differently|other|new|outside|better|source|sources|resource|resources|website|article|articles|textbook|book|online|web|internet|google|wikipedia|simpler|simply|again|i|don't|dont|get|understand|still|confused|im|i'm|too|hard|about|for|of|again|try|explanation|reference|references)\b/gi;
-    const topic = text.replace(/[’]/g, "'").replace(FILLER, ' ').replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+  async function again(text, want = askedWay(harness.ways, text)) {
+    const FILLER = /\b(can|could|would|you|please|explain|say|tell|teach|show|give|find|use|using|look|search|research|do|some|more|me|it|this|that|in|a|an|the|to|from|with|and|on|up|way|ways|another|different|differently|other|new|outside|better|source|sources|describe|put|walk|through|break|down|using|as|by|like|word|words|real|life|concrete|everyday|resource|resources|website|article|articles|textbook|book|online|web|internet|google|wikipedia|simpler|simply|again|i|don't|dont|get|understand|still|confused|im|i'm|too|hard|about|for|of|again|try|explanation|reference|references)\b/gi;
+    // Words that name a way of explaining are not the topic.
+    const asks = want ? harness.ways[want].asks.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') : '(?!)';
+    const topic = text.replace(/[’]/g, "'").replace(new RegExp(`\\b(${asks})\\b`, 'gi'), ' ').replace(FILLER, ' ').replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
     const last = [...nb.thread].reverse().find((m) => m.who === 'tutor' && (m.about || m.asked));
     const words = (m) => (m?.lines ? m.lines.map((l) => l.map((x) => x.t).join(' ')).join(' ') : '');
     const s = mine();
     if (contentWords(topic).length) {
       const hit = search(topic, scope().concepts)[0];
-      await tellFrom({ question: text, concept: hit?.coverage >= 0.5 ? hit.concept : null, simpler }); return;
+      await tellFrom({ question: text, concept: hit?.coverage >= 0.5 ? hit.concept : null, want }); return;
     }
-    if (s?.step?.type === 'explain') { await STEPS.explain(s.step, getConcept(learner, s.step.conceptId), s, true, simpler); return; }
+    if (s?.step?.type === 'explain') { await STEPS.explain(s.step, getConcept(learner, s.step.conceptId), s, true, want); return; }
     const concept = getConcept(learner, last?.about) || (s?.step?.conceptId && getConcept(learner, s.step.conceptId)) || (scope().concepts.length === 1 ? scope().concepts[0] : null);
     if (!concept && !last?.asked) { say('Which part should I explain another way? Type its name, or open a section and ask again.'); return; }
-    await tellFrom({ question: last?.asked || null, concept, previous: words(last), simpler, level: concept?.level || 1 });
+    await tellFrom({ question: last?.asked || null, concept, previous: words(last), want, level: concept?.level || 1 });
   }
 
   async function answer(text) {
@@ -456,7 +467,7 @@ export function chatPanel(app, root) {
     if (it.kind === 'command') {
       if (it.name === 'video') { const c = mine()?.step?.conceptId ? getConcept(learner, mine().step.conceptId) : search(text, scope().concepts)[0]?.concept || scope().concepts[0]; if (c) window.open(videoUrl(c.title), '_blank', 'noopener'); say(c ? `I opened a video search for ${c.title}. I search instead of picking, because models make up links.` : 'Tell me which topic you want a video about.'); return; }
       if (it.name !== 'hint' && command(it.name, text)) return;
-      if (it.name === 'simpler' && !q) { await again(text, !/another way|different/i.test(text)); return; }
+      if (it.name === 'simpler' && !q) { await again(text, /another way|different/i.test(text) ? null : 'simple'); return; }
       if (it.name === 'quiz') { const item = await app.studio.make('quiz'); if (item) app.studio.open(item.id); return; }
       if (it.name === 'break' || it.name === 'stop') { say('We are not in a session right now.'); return; }
       if (it.name === 'hint' && !q) { say('There is no open question right now.'); return; }

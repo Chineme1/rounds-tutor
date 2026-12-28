@@ -15,7 +15,8 @@
     "source_overview",
     "read_image",
     "find_terms",
-    "explain_new"
+    "explain_new",
+    "explain_analogy"
   ],
   "tools": [
     "analogy_card",
@@ -48,5 +49,14 @@
   ],
   "packs": [
     "starter"
+  ],
+  "ways": [
+    "analogy",
+    "example",
+    "breaks",
+    "chain",
+    "contrast",
+    "purpose",
+    "simple"
   ]
 }

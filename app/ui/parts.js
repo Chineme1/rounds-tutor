@@ -22,7 +22,7 @@ export function menu(trigger, items) {
     show(list, items().filter(Boolean).map(([name, label, act, on]) => h('button', { type: 'button', role: 'menuitem', class: on ? 'on' : '', onclick: () => { close(); trigger.focus(); act(); } }, icon(name, 18), label)));
     list.hidden = false; trigger.setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', outside, true);
-    list.querySelector('button')?.focus();
+    list.querySelector('button')?.focus({ preventScroll: true }); list.scrollIntoView({ block: 'nearest' });
   });
   wrap.addEventListener('keydown', (e) => {
     if (list.hidden) return;
