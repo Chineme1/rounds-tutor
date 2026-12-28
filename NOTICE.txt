@@ -1,0 +1,22 @@
+Built with Llama.
+Llama 3.3 is licensed under the Llama 3.3 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved.
+License: https://www.llama.com/llama3_3/license
+Acceptable use policy: https://www.llama.com/llama3_3/use-policy
+The tutor server runs it through Cloudflare Workers AI.
+
+Llama 3.1 is licensed under the Llama 3.1 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved.
+License: https://www.llama.com/llama3_1/license
+Acceptable use policy: https://www.llama.com/llama3_1/use-policy
+
+Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved.
+License: https://www.llama.com/llama3_2/license
+Acceptable use policy: https://www.llama.com/llama3_2/use-policy
+
+This project does not include any model. A student who chooses to run one in the browser downloads it from Hugging Face.
+
+WebLLM (Apache License 2.0) is loaded from the jsDelivr network: https://github.com/mlc-ai/web-llm
+PDF.js (Apache License 2.0) is in vendor/. Its license is in vendor/LICENSE-pdfjs.txt.
+Topics looked up on Wikipedia are shared under CC BY-SA 4.0 and link to the article.
+
+DM Sans (SIL Open Font License 1.1), Copyright 2014 The DM Sans Project Authors, is in app/fonts/. Its license is in app/fonts/OFL.txt.
+Icons are from Lucide (ISC License), Copyright (c) Lucide Contributors: https://lucide.dev/license

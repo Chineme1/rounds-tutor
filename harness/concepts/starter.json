@@ -1,0 +1,336 @@
+{
+  "id": "starter",
+  "title": "Starter pack: heart, kidney, nerve",
+  "note": "Written by Claude for this project from standard physiology. Not yet reviewed by a clinician. Check it against your course text before relying on it for an exam.",
+  "concepts": [
+    {
+      "id": "cardiac-output",
+      "title": "Cardiac output and the Frank–Starling mechanism",
+      "type": "quantity",
+      "passage": "Cardiac output is the volume of blood each ventricle pumps per minute. It equals heart rate multiplied by stroke volume. A resting adult with a heart rate of 70 beats per minute and a stroke volume of 70 mL has a cardiac output of about 4.9 L per minute.\n\nStroke volume is the end-diastolic volume minus the end-systolic volume. It depends on three things: preload, afterload and contractility. Preload is the stretch on the ventricular muscle at the end of diastole, and it rises when venous return rises. Afterload is the load the ventricle must work against to eject blood. For the left ventricle, afterload rises when aortic pressure rises. Contractility is the strength of contraction at a given preload and afterload, and sympathetic stimulation increases it.\n\nThe Frank–Starling mechanism matches the heart's output to its filling. When more blood returns to the heart, the ventricle stretches more, and the stretched fibers contract with more force, so stroke volume rises. No nerve or hormone is needed for this response.\n\nIn systolic heart failure, contractility falls and the Frank–Starling curve shifts downward, so the same filling produces a smaller stroke volume. Ejection fraction is stroke volume divided by end-diastolic volume. A very fast heart rate can lower cardiac output because it shortens diastole and leaves the ventricle less time to fill.",
+      "points": [
+        "Cardiac output equals heart rate multiplied by stroke volume.",
+        "Stroke volume depends on preload, afterload and contractility.",
+        "When more blood returns to the heart, the ventricle stretches more and contracts with more force.",
+        "This Frank–Starling response needs no nerve or hormone."
+      ],
+      "why": {
+        "importance": "Every organ depends on cardiac output for its oxygen. If you can say which of heart rate, preload, afterload or contractility has changed, you can explain most of what goes wrong in shock and heart failure.",
+        "application": "A clinician who gives fluid to a patient with low blood pressure is raising preload and counting on the Frank–Starling mechanism to raise stroke volume.",
+        "tidbit": "The heart does not need instructions to pump out the extra blood it receives. A transplanted heart has had its nerves cut, yet it still raises its output when exercise begins, largely through stretch."
+      },
+      "explain": {
+        "1": {
+          "paragraphs": [
+            "Cardiac output is how much blood one ventricle pumps in a minute. You get it by multiplying two numbers: how often the heart beats (heart rate) and how much blood leaves with each beat (stroke volume).",
+            "Three things set stroke volume. Preload is how stretched the ventricle is just before it squeezes. Afterload is what it has to push against. Contractility is how strong the squeeze is.",
+            "The Frank–Starling mechanism says that a fuller ventricle squeezes harder. More blood in means more blood out."
+          ],
+          "remember": "Cardiac output = heart rate × stroke volume, and more filling gives a stronger beat."
+        },
+        "2": {
+          "paragraphs": [
+            "Follow the chain. More blood returns to the heart, so the ventricle holds more at the end of diastole. That stretches the muscle fibers, and stretched fibers contract with more force. Stroke volume rises, so the extra blood that came in goes back out.",
+            "Afterload works the other way. If aortic pressure rises, the ventricle must work against a greater load, so less blood leaves with each beat unless contractility rises too.",
+            "Sympathetic stimulation raises contractility. The ventricle then squeezes harder at the same stretch."
+          ],
+          "remember": "Preload raises force through stretch. Contractility raises force at the same stretch."
+        },
+        "3": {
+          "paragraphs": [
+            "In systolic heart failure the muscle is weak, so contractility falls. The Frank–Starling curve moves down: at the same filling, stroke volume is smaller and ejection fraction falls.",
+            "A fast heart rate does not always help. When diastole gets very short the ventricle cannot fill, preload falls, and stroke volume can drop by more than the heart rate gains."
+          ],
+          "remember": "Ask which one changed: rate, preload, afterload or contractility."
+        },
+        "4": {
+          "paragraphs": [
+            "Keep two kinds of change apart. A move along one Frank–Starling curve is a change in preload. A move to a different curve is mainly a change in contractility or afterload. Giving fluid moves the patient along the curve they are on. It does not lift a failing curve."
+          ],
+          "remember": "Fluid moves you along the curve. Contractility moves the curve."
+        }
+      },
+      "activities": {
+        "analogy_card": {
+          "analogy": "Think of a rubber band. Pull it back a little and it snaps forward gently. Pull it back further and it snaps forward harder.",
+          "pairs": [
+            { "real": "Ventricular muscle fibers", "like": "The rubber band" },
+            { "real": "Blood returning to the heart (preload)", "like": "Your hand pulling the band back" },
+            { "real": "Force of contraction", "like": "How hard the band snaps forward" }
+          ],
+          "breaks": "A rubber band only gives back the energy you put in. Heart muscle uses its own chemical energy, and stretch helps its filaments produce more force."
+        },
+        "order_steps": {
+          "steps": [
+            "Venous return to the heart rises.",
+            "End-diastolic volume increases.",
+            "The ventricular muscle fibers stretch more.",
+            "The fibers contract with more force.",
+            "Stroke volume rises."
+          ]
+        },
+        "compare_table": {
+          "a": "Preload",
+          "b": "Afterload",
+          "rows": [
+            { "feature": "What it is", "a": "Stretch on the ventricle at the end of diastole", "b": "Load the ventricle must work against to eject" },
+            { "feature": "What raises it", "a": "More venous return", "b": "Higher aortic pressure" },
+            { "feature": "Effect on stroke volume when it rises", "a": "Stroke volume rises", "b": "Stroke volume falls" }
+          ]
+        },
+        "worked_example": {
+          "problem": "A patient has a heart rate of 100 beats per minute, an end-diastolic volume of 120 mL and an end-systolic volume of 70 mL. What are the cardiac output and the ejection fraction?",
+          "steps": [
+            "Stroke volume is end-diastolic volume minus end-systolic volume: 120 − 70 = 50 mL.",
+            "Cardiac output is heart rate times stroke volume: 100 × 50 = 5,000 mL, or 5 L per minute.",
+            "Ejection fraction is stroke volume divided by end-diastolic volume: 50 ÷ 120, which is about 42%."
+          ],
+          "answer": "Cardiac output is 5 L per minute, but the ejection fraction is only about 42%. A fast rate is making up for a weak beat."
+        },
+        "why_chain": {
+          "links": [
+            { "fact": "Giving fluid can raise stroke volume.", "why": "Fluid raises venous return, which stretches the ventricle more, and stretched fibers contract with more force." },
+            { "fact": "A very fast heart rate can lower cardiac output.", "why": "Diastole gets shorter, so the ventricle has less time to fill and stroke volume falls." },
+            { "fact": "In systolic heart failure, the same filling gives a smaller stroke volume.", "why": "Contractility has fallen, so the Frank–Starling curve shifts downward." }
+          ]
+        }
+      },
+      "questions": [
+        { "level": 1, "q": "Which two values do you multiply to get cardiac output?", "correct": "Heart rate and stroke volume", "wrong": ["Heart rate and blood pressure", "Preload and afterload", "Stroke volume and ejection fraction"], "evidence": "It equals heart rate multiplied by stroke volume.", "why": "Beats per minute times volume per beat gives volume per minute." },
+        { "level": 1, "q": "What does preload describe?", "correct": "Stretch on the ventricle at the end of diastole", "wrong": ["Pressure in the aorta during ejection of blood", "Strength of the beat at a fixed degree of stretch", "Volume left in the ventricle after contraction"], "evidence": "Preload is the stretch on the ventricular muscle at the end of diastole", "why": "Preload is set by how full the ventricle is just before it contracts." },
+        { "level": 1, "q": "What does afterload describe?", "correct": "The load the ventricle works against to eject", "wrong": ["The blood that returns to the heart each minute", "The stretch on the muscle before it contracts", "The number of heartbeats in each minute"], "evidence": "Afterload is the load the ventricle must work against to eject blood.", "why": "For the left ventricle, aortic pressure is a large part of that load." },
+        { "level": 1, "q": "How do you calculate stroke volume?", "correct": "End-diastolic volume minus end-systolic volume", "wrong": ["End-systolic volume divided by heart rate", "End-diastolic volume multiplied by heart rate", "Cardiac output multiplied by heart rate"], "evidence": "Stroke volume is the end-diastolic volume minus the end-systolic volume.", "why": "It is what was in the ventricle before the beat minus what is left after it." },
+        { "level": 1, "q": "What happens to stroke volume when more blood returns to the heart?", "correct": "It rises", "wrong": ["It falls", "It stays the same", "It drops to zero"], "evidence": "When more blood returns to the heart, the ventricle stretches more, and the stretched fibers contract with more force, so stroke volume rises.", "why": "This is the Frank–Starling mechanism." },
+        { "level": 2, "q": "Why does a fuller ventricle contract with more force?", "correct": "Its muscle fibers are stretched more", "wrong": ["Its nerves release more adrenaline", "Its valves open more widely", "Its beats become more frequent"], "evidence": "the ventricle stretches more, and the stretched fibers contract with more force", "why": "The response comes from stretch in the muscle itself. No nerve or hormone is needed." },
+        { "level": 2, "q": "How does sympathetic stimulation raise stroke volume?", "correct": "By increasing contractility", "wrong": ["By increasing afterload", "By lengthening diastole", "By raising end-systolic volume"], "evidence": "Contractility is the strength of contraction at a given preload and afterload, and sympathetic stimulation increases it.", "why": "The ventricle squeezes harder at the same stretch." },
+        { "level": 2, "q": "Why can a very fast heart rate lower cardiac output?", "correct": "The ventricle has less time to fill", "wrong": ["The ventricle has less blood to push against", "The muscle fibers are stretched too far", "The aortic valve no longer has time to close"], "evidence": "A very fast heart rate can lower cardiac output because it shortens diastole and leaves the ventricle less time to fill.", "why": "Short diastole means low preload, and stroke volume can fall faster than the rate rises." },
+        { "level": 3, "q": "A patient who has been vomiting for two days has low blood pressure. A liter of fluid is given and stroke volume rises. Which factor did the fluid change directly?", "correct": "Preload", "wrong": ["Afterload", "Contractility", "Ejection fraction"], "evidence": "it rises when venous return rises", "why": "Fluid adds volume, which raises venous return and stretches the ventricle." },
+        { "level": 3, "q": "A patient has an end-diastolic volume of 150 mL and a stroke volume of 45 mL. What is the ejection fraction?", "correct": "30%", "wrong": ["45%", "70%", "3.3%"], "evidence": "Ejection fraction is stroke volume divided by end-diastolic volume.", "why": "45 ÷ 150 = 0.30, which is 30%." },
+        { "level": 3, "q": "After a large heart attack, a patient's stroke volume is low even though the ventricle is well filled. What best explains this?", "correct": "Contractility has fallen", "wrong": ["Preload has fallen", "Diastole has become longer", "Aortic pressure has fallen"], "evidence": "contractility falls and the Frank–Starling curve shifts downward, so the same filling produces a smaller stroke volume", "why": "Filling is normal, so the problem is the strength of the muscle." },
+        { "level": 4, "q": "Two patients each receive the same liter of fluid. One has lost blood but has a healthy heart. The other has severe systolic heart failure. Explain why the first improves and the second may get worse.", "points": ["Fluid raises venous return and preload in both patients.", "The healthy heart responds to more stretch with a larger stroke volume.", "The failing heart has low contractility and a lower, flatter Frank–Starling curve, so stroke volume barely rises.", "The extra blood backs up behind the failing ventricle and can cause congestion in the lungs."] },
+        { "level": 4, "q": "A drug lowers aortic pressure and stroke volume goes up, though the heart muscle itself is no stronger. Explain how, and say why this is different from the Frank–Starling mechanism.", "points": ["Lower aortic pressure means lower afterload.", "With less load to work against, the ventricle ejects more, so end-systolic volume falls and stroke volume rises.", "Frank–Starling raises stroke volume through more stretch (preload), not through less afterload."] }
+      ]
+    },
+    {
+      "id": "raas",
+      "title": "The renin–angiotensin–aldosterone system",
+      "type": "process",
+      "passage": "The renin–angiotensin–aldosterone system raises blood pressure and blood volume when the kidneys receive too little blood. Juxtaglomerular cells in the wall of the afferent arteriole release renin. Three signals trigger the release: low pressure in the afferent arteriole, low sodium chloride delivery to the macula densa, and sympathetic stimulation of beta-1 receptors.\n\nRenin is an enzyme. It cuts angiotensinogen, a protein made by the liver, into angiotensin I. Angiotensin-converting enzyme (ACE), found mainly on the lining of blood vessels in the lungs, converts angiotensin I into angiotensin II.\n\nAngiotensin II does most of the work. It constricts arterioles throughout the body, which raises blood pressure. In the kidney it constricts the efferent arteriole more than the afferent arteriole, which helps keep filtration going when blood flow is low. It also stimulates the adrenal cortex to release aldosterone, and it increases thirst and the release of antidiuretic hormone.\n\nAldosterone acts on principal cells in the late distal tubule and collecting duct. These cells reabsorb more sodium and secrete more potassium. Water follows the sodium, so blood volume rises.\n\nACE inhibitors block the formation of angiotensin II, so they lower blood pressure. They can raise blood potassium because aldosterone falls. They also slow the breakdown of bradykinin, which can cause a dry cough. Angiotensin receptor blockers do not raise bradykinin in this way, so cough is much less common. In a patient with narrowed arteries to both kidneys, an ACE inhibitor can make filtration fall sharply because the efferent arteriole is no longer constricted.",
+      "points": [
+        "Low blood flow to the kidney makes juxtaglomerular cells release renin.",
+        "Renin cuts angiotensinogen into angiotensin I, and ACE converts angiotensin I into angiotensin II.",
+        "Angiotensin II constricts arterioles and makes the adrenal cortex release aldosterone.",
+        "Aldosterone makes the kidney keep sodium and lose potassium, and water follows the sodium."
+      ],
+      "why": {
+        "importance": "This is the body's main long-term system for defending blood pressure and volume. When it stays switched on too long, it drives high blood pressure and makes heart failure worse.",
+        "application": "ACE inhibitors, angiotensin receptor blockers and drugs that block aldosterone all act on this one pathway. If you know the pathway, you can predict what each drug does and its side effects.",
+        "tidbit": "The first ACE inhibitor pill, captopril, came out of research on the venom of a Brazilian pit viper, whose bite makes blood pressure collapse."
+      },
+      "explain": {
+        "1": {
+          "paragraphs": [
+            "When the kidneys get too little blood, they act as if the whole body is running low. They release renin, an enzyme that starts a chain.",
+            "Renin cuts a liver protein, angiotensinogen, into angiotensin I. A second enzyme, ACE, turns that into angiotensin II, which is the active hormone.",
+            "Angiotensin II tightens blood vessels, which raises pressure. It also tells the adrenal glands to release aldosterone. Aldosterone makes the kidneys hold on to sodium, and water follows, so blood volume rises."
+          ],
+          "remember": "Renin starts it, ACE converts it, angiotensin II tightens vessels, aldosterone saves salt."
+        },
+        "2": {
+          "paragraphs": [
+            "The system fixes two problems at two speeds. Tight arterioles raise pressure within minutes. Saving sodium and water raises volume over hours to days.",
+            "In the kidney, angiotensin II squeezes the efferent arteriole (the way out of the glomerulus) more than the afferent (the way in). Blood backs up inside the glomerulus, pressure there stays up, and filtration continues even though flow is low.",
+            "Aldosterone acts on principal cells. They bring sodium back in and push potassium out. That is why the system lowers potassium while it raises volume."
+          ],
+          "remember": "Squeezing the exit keeps filtration going. Saving sodium costs potassium."
+        },
+        "3": {
+          "paragraphs": [
+            "Block ACE and follow the chain forward. Less angiotensin II means relaxed arterioles and lower blood pressure. Less aldosterone means less sodium kept and less potassium lost, so blood potassium can rise.",
+            "ACE also breaks down bradykinin. Block ACE and bradykinin builds up, which can cause a dry cough. Receptor blockers leave ACE alone, so cough is much less common.",
+            "If the arteries to both kidneys are narrow, filtration depends on the tight efferent arteriole. An ACE inhibitor relaxes it and filtration can fall sharply."
+          ],
+          "remember": "To predict a drug's effects, block one step and follow everything after it."
+        },
+        "4": {
+          "paragraphs": [
+            "Work out which hormones rise and which fall when each step is blocked. With an ACE inhibitor, renin and angiotensin I rise while angiotensin II and aldosterone fall. With a receptor blocker, angiotensin II rises too, but it cannot act at its receptor."
+          ],
+          "remember": "Everything before the block builds up. Everything after it falls."
+        }
+      },
+      "activities": {
+        "analogy_card": {
+          "analogy": "Think of a building whose top-floor taps run dry. A sensor on the top floor calls the control room. The control room narrows the side pipes to push pressure up, and it orders more water into the tank.",
+          "pairs": [
+            { "real": "Juxtaglomerular cells releasing renin", "like": "The sensor on the top floor making the call" },
+            { "real": "Angiotensin II constricting arterioles", "like": "Narrowing the side pipes to raise pressure" },
+            { "real": "Aldosterone saving sodium and water", "like": "Ordering more water into the tank" }
+          ],
+          "breaks": "A building's sensor sends one signal. Here the signal is a chain of molecules, and drugs can stop it at several links."
+        },
+        "order_steps": {
+          "steps": [
+            "Blood flow to the kidney falls.",
+            "Juxtaglomerular cells release renin.",
+            "Renin cuts angiotensinogen into angiotensin I.",
+            "ACE converts angiotensin I into angiotensin II.",
+            "The adrenal cortex releases aldosterone.",
+            "The kidney keeps more sodium and water."
+          ]
+        },
+        "compare_table": {
+          "a": "ACE inhibitor",
+          "b": "Angiotensin receptor blocker",
+          "rows": [
+            { "feature": "Where it acts", "a": "Stops angiotensin I becoming angiotensin II", "b": "Stops angiotensin II acting at its receptor" },
+            { "feature": "Bradykinin", "a": "Builds up", "b": "Not raised in this way" },
+            { "feature": "Dry cough", "a": "A known side effect", "b": "Much less common" },
+            { "feature": "Blood potassium", "a": "Can rise", "b": "Can rise" }
+          ]
+        },
+        "worked_example": {
+          "problem": "A 58-year-old starts an ACE inhibitor for high blood pressure. Two weeks later her blood pressure is lower but her potassium is slightly high. Explain the potassium.",
+          "steps": [
+            "The drug blocks ACE, so less angiotensin II is made.",
+            "Angiotensin II is what stimulates the adrenal cortex, so aldosterone falls.",
+            "Aldosterone makes principal cells secrete potassium, so with less of it, less potassium leaves in the urine."
+          ],
+          "answer": "Potassium stays in the blood because low aldosterone means the kidney secretes less of it."
+        },
+        "why_chain": {
+          "links": [
+            { "fact": "Angiotensin II helps keep filtration going when kidney blood flow is low.", "why": "It constricts the efferent arteriole more than the afferent, which holds pressure up inside the glomerulus." },
+            { "fact": "Aldosterone raises blood volume.", "why": "It makes principal cells reabsorb sodium, and water follows the sodium." },
+            { "fact": "ACE inhibitors can cause a dry cough.", "why": "They slow the breakdown of bradykinin, so it builds up." }
+          ]
+        }
+      },
+      "questions": [
+        { "level": 1, "q": "Which cells release renin?", "correct": "Juxtaglomerular cells", "wrong": ["Principal cells", "Macula densa cells", "Adrenal cortex cells"], "evidence": "Juxtaglomerular cells in the wall of the afferent arteriole release renin.", "why": "They sit in the wall of the afferent arteriole, where they can sense low pressure." },
+        { "level": 1, "q": "What does renin act on?", "correct": "Angiotensinogen", "wrong": ["Angiotensin II", "Aldosterone", "Bradykinin"], "evidence": "It cuts angiotensinogen, a protein made by the liver, into angiotensin I.", "why": "Renin is an enzyme, and angiotensinogen is the protein it cuts." },
+        { "level": 1, "q": "Which enzyme converts angiotensin I into angiotensin II?", "correct": "ACE", "wrong": ["Renin", "Aldosterone", "Antidiuretic hormone"], "evidence": "converts angiotensin I into angiotensin II", "why": "ACE stands for angiotensin-converting enzyme and is found mainly on lung blood vessels." },
+        { "level": 1, "q": "Which hormone makes the kidney keep sodium and secrete potassium?", "correct": "Aldosterone", "wrong": ["Renin", "Bradykinin", "Angiotensinogen"], "evidence": "Aldosterone acts on principal cells in the late distal tubule and collecting duct. These cells reabsorb more sodium and secrete more potassium.", "why": "Aldosterone is the last hormone in the chain and acts on principal cells." },
+        { "level": 1, "q": "Where is angiotensinogen made?", "correct": "The liver", "wrong": ["The lungs", "The kidney", "The adrenal cortex"], "evidence": "angiotensinogen, a protein made by the liver", "why": "The liver makes the starting protein, and the kidney makes the enzyme that cuts it." },
+        { "level": 2, "q": "How does aldosterone raise blood volume?", "correct": "It makes the kidney keep sodium, and water follows", "wrong": ["It makes the liver release stored blood proteins", "It constricts arterioles, which pushes water inward", "It makes the kidney secrete sodium, and water stays"], "evidence": "Water follows the sodium, so blood volume rises.", "why": "Sodium is reabsorbed first and water moves with it." },
+        { "level": 2, "q": "Why does squeezing the efferent arteriole help filtration?", "correct": "It holds pressure up inside the glomerulus", "wrong": ["It brings more blood in through the afferent arteriole", "It lowers the pressure inside the glomerulus", "It stops sodium from reaching the macula densa"], "evidence": "it constricts the efferent arteriole more than the afferent arteriole, which helps keep filtration going when blood flow is low", "why": "The efferent arteriole is the way out. Narrowing it backs blood up and keeps filtration pressure high." },
+        { "level": 2, "q": "Which change makes the macula densa signal for more renin?", "correct": "Less sodium chloride reaching it", "wrong": ["More sodium chloride reaching it", "Less potassium reaching it", "More bradykinin reaching it"], "evidence": "low sodium chloride delivery to the macula densa", "why": "Little sodium chloride at that point suggests that filtration is low." },
+        { "level": 3, "q": "A patient on an ACE inhibitor develops a dry cough. Which change is most likely to help while still blocking this system?", "correct": "Switch to an angiotensin receptor blocker", "wrong": ["Double the dose of the ACE inhibitor", "Add a drug that raises bradykinin levels", "Switch to a different ACE inhibitor"], "evidence": "Angiotensin receptor blockers do not raise bradykinin in this way, so cough is much less common.", "why": "The cough comes from bradykinin, which builds up only when ACE is blocked." },
+        { "level": 3, "q": "A patient with narrowed arteries to both kidneys starts an ACE inhibitor, and kidney function drops within days. What happened?", "correct": "The efferent arteriole relaxed and filtration pressure fell", "wrong": ["The afferent arteriole tightened and blocked all flow", "Aldosterone rose and pulled water out of the kidney", "Bradykinin rose and damaged the principal cells"], "evidence": "an ACE inhibitor can make filtration fall sharply because the efferent arteriole is no longer constricted", "why": "With low flow in, filtration depended on angiotensin II squeezing the way out." },
+        { "level": 3, "q": "A patient loses a lot of blood in an accident. An hour later, which set of changes would you expect?", "correct": "Renin up, angiotensin II up, aldosterone up", "wrong": ["Renin up, angiotensin II down, aldosterone up", "Renin down, angiotensin II up, aldosterone down", "Renin down, angiotensin II down, aldosterone up"], "evidence": "low pressure in the afferent arteriole", "why": "Low pressure and sympathetic stimulation raise renin, and everything after it follows." },
+        { "level": 4, "q": "Compare the levels of renin, angiotensin I, angiotensin II and aldosterone in a patient on an ACE inhibitor with those in a patient on an angiotensin receptor blocker. Explain each difference.", "points": ["With an ACE inhibitor, angiotensin II and aldosterone fall because the step that makes angiotensin II is blocked.", "With an ACE inhibitor, renin and angiotensin I rise because they come before the block and feedback is lost.", "With a receptor blocker, angiotensin II rises because it is still made but cannot act at its receptor.", "Aldosterone falls with both drugs because angiotensin II cannot stimulate the adrenal cortex."] },
+        { "level": 4, "q": "A tumor of the adrenal gland releases aldosterone all the time. Predict what happens to blood pressure, potassium and renin, and explain why renin changes the way it does.", "points": ["Blood pressure rises because extra sodium and water are kept.", "Blood potassium falls because principal cells secrete more of it.", "Renin falls because high volume and pressure remove the signals that trigger its release."] }
+      ]
+    },
+    {
+      "id": "action-potential",
+      "title": "The nerve action potential",
+      "type": "process",
+      "passage": "A resting nerve cell sits near −70 mV, meaning the inside is negative compared with the outside. The sodium–potassium pump moves 3 sodium ions out and 2 potassium ions in for each ATP it uses. The resting voltage itself comes mostly from potassium leaking out through channels that stay open.\n\nWhen a stimulus raises the membrane to threshold, near −55 mV, voltage-gated sodium channels open quickly. Sodium rushes in and the voltage climbs toward +30 mV. This is depolarization. Within about a millisecond the sodium channels inactivate, and slower voltage-gated potassium channels open. Potassium leaves the cell and the voltage falls again. This is repolarization. The potassium channels close slowly, so the voltage briefly drops below its resting value.\n\nAn action potential is all or nothing. A stronger stimulus does not make it larger. It makes the cell fire more often. During the absolute refractory period the sodium channels are inactivated, so no stimulus can start a second action potential. This limits how fast the cell can fire and keeps the signal moving in one direction.\n\nMyelin insulates the axon. The action potential is renewed only at the gaps, called nodes of Ranvier, so it seems to jump from node to node and travels faster. In multiple sclerosis, the immune system damages myelin in the brain and spinal cord, and signals slow down or fail. Local anesthetics such as lidocaine block voltage-gated sodium channels, so pain fibers cannot fire.",
+      "points": [
+        "At threshold, voltage-gated sodium channels open and sodium enters, which depolarizes the cell.",
+        "Sodium channels then inactivate and potassium leaves the cell, which repolarizes it.",
+        "An action potential is all or nothing, and a stronger stimulus makes the cell fire more often.",
+        "Myelin speeds the signal because it is renewed only at the nodes of Ranvier."
+      ],
+      "why": {
+        "importance": "Every thought, movement and sensation travels as action potentials. If you know which channel opens when, you can explain how many nerve drugs, toxins and diseases work.",
+        "application": "A dentist injects lidocaine to block voltage-gated sodium channels in pain fibers. The fibers cannot reach an action potential, so the signal never leaves the tooth.",
+        "tidbit": "Hodgkin and Huxley worked out how this happens in the giant axon of the squid, which can be about a millimeter wide. That is large enough to slide an electrode inside."
+      },
+      "explain": {
+        "1": {
+          "paragraphs": [
+            "A resting nerve cell is negative inside, about −70 mV. An action potential is a quick flip in that voltage that travels along the nerve.",
+            "It has two main parts. In depolarization, sodium channels open and sodium rushes in, so the inside turns positive. In repolarization, potassium leaves and the inside turns negative again.",
+            "The flip only starts if the voltage reaches a set point called threshold, near −55 mV. Below that, nothing happens."
+          ],
+          "remember": "Sodium in makes it rise. Potassium out brings it back down."
+        },
+        "2": {
+          "paragraphs": [
+            "Timing explains the shape. Sodium channels open fast, so the voltage shoots up. They then inactivate within about a millisecond, while the slower potassium channels are only just opening. Potassium leaves and the voltage comes down.",
+            "Because potassium channels are also slow to close, the voltage dips below rest for a moment.",
+            "While the sodium channels are inactivated, the cell cannot fire again. The stretch of axon just behind the signal is in this state, so the signal can only move forward."
+          ],
+          "remember": "Fast sodium channels make the rise. Slow potassium channels make the fall and the dip."
+        },
+        "3": {
+          "paragraphs": [
+            "Take away one part and predict the result. Block sodium channels with lidocaine and there is no depolarization, so there is no signal at all.",
+            "Strip the myelin, as in multiple sclerosis, and current leaks out between the nodes. The signal slows, and it can die out before it reaches the next node.",
+            "Slow the potassium channels and repolarization takes longer, so each action potential is wider."
+          ],
+          "remember": "Sodium channels decide whether it fires. Myelin decides how fast it travels."
+        },
+        "4": {
+          "paragraphs": [
+            "Keep the pump and the channels apart. The sodium–potassium pump maintains the ion gradients over time. It does not cause repolarization. If the pump stopped, a nerve could still fire many times before the gradients ran down."
+          ],
+          "remember": "Channels make the spike. The pump keeps the battery charged."
+        }
+      },
+      "activities": {
+        "analogy_card": {
+          "analogy": "Think of a line of dominoes. Nothing happens until the first one tips past its balance point. After that each one knocks over the next, and the last falls just as hard as the first.",
+          "pairs": [
+            { "real": "Threshold", "like": "The balance point a domino must pass" },
+            { "real": "The action potential moving along the axon", "like": "The wave of falling dominoes" },
+            { "real": "The refractory period", "like": "A fallen domino cannot fall again until it is stood up" }
+          ],
+          "breaks": "Someone has to stand dominoes up again. A nerve resets itself within milliseconds and can fire many times a second."
+        },
+        "order_steps": {
+          "steps": [
+            "A stimulus raises the membrane to threshold.",
+            "Voltage-gated sodium channels open and sodium enters.",
+            "Sodium channels inactivate.",
+            "Potassium leaves through voltage-gated potassium channels.",
+            "The voltage briefly drops below its resting value."
+          ]
+        },
+        "compare_table": {
+          "a": "Voltage-gated sodium channels",
+          "b": "Voltage-gated potassium channels",
+          "rows": [
+            { "feature": "Speed of opening", "a": "Fast", "b": "Slower" },
+            { "feature": "Which way the ion moves", "a": "Into the cell", "b": "Out of the cell" },
+            { "feature": "Phase it causes", "a": "Depolarization", "b": "Repolarization" },
+            { "feature": "How it ends", "a": "Inactivates within about a millisecond", "b": "Closes slowly, which causes the dip below rest" }
+          ]
+        },
+        "worked_example": {
+          "problem": "A 29-year-old with multiple sclerosis notices that her vision blurs after a hot shower. Tests show signals in her optic nerve travel slowly. Explain why the signals are slow.",
+          "steps": [
+            "In multiple sclerosis the immune system damages myelin, and the optic nerve is part of the central nervous system.",
+            "Myelin normally insulates the axon so that the action potential is renewed only at the nodes.",
+            "Without that insulation, current leaks out between nodes, so each node takes longer to reach threshold."
+          ],
+          "answer": "Signals slow down or fail because each node is reached late or not at all. Heat makes failure more likely in nerves that are already struggling."
+        },
+        "why_chain": {
+          "links": [
+            { "fact": "An action potential moves in only one direction.", "why": "The stretch just behind it is refractory, because its sodium channels are inactivated." },
+            { "fact": "Myelinated axons carry signals faster.", "why": "The action potential is renewed only at the nodes of Ranvier, so it seems to jump from node to node." },
+            { "fact": "Lidocaine stops pain signals.", "why": "It blocks voltage-gated sodium channels, so pain fibers cannot fire." }
+          ]
+        }
+      },
+      "questions": [
+        { "level": 1, "q": "Which ion rushes into the cell during depolarization?", "correct": "Sodium", "wrong": ["Potassium", "Chloride", "Calcium"], "evidence": "Sodium rushes in and the voltage climbs toward +30 mV. This is depolarization.", "why": "Voltage-gated sodium channels open at threshold and sodium enters." },
+        { "level": 1, "q": "What happens during repolarization?", "correct": "Potassium leaves the cell", "wrong": ["Sodium enters the cell", "Potassium enters the cell", "Calcium leaves the cell"], "evidence": "Potassium leaves the cell and the voltage falls again. This is repolarization.", "why": "Losing positive potassium makes the inside negative again." },
+        { "level": 1, "q": "What is the usual resting voltage of a nerve cell?", "correct": "About −70 mV", "wrong": ["About −55 mV", "About 0 mV", "About +30 mV"], "evidence": "A resting nerve cell sits near −70 mV", "why": "−55 mV is threshold and +30 mV is near the peak." },
+        { "level": 1, "q": "What are the gaps in the myelin called?", "correct": "Nodes of Ranvier", "wrong": ["Synaptic clefts", "Axon hillocks", "Schwann cells"], "evidence": "The action potential is renewed only at the gaps, called nodes of Ranvier", "why": "The signal is renewed at each node." },
+        { "level": 1, "q": "What must the membrane reach for an action potential to start?", "correct": "Threshold", "wrong": ["Its resting value", "The refractory period", "Its peak voltage"], "evidence": "When a stimulus raises the membrane to threshold, near −55 mV, voltage-gated sodium channels open quickly.", "why": "Below threshold there is no action potential at all." },
+        { "level": 2, "q": "Why can't a second action potential start during the absolute refractory period?", "correct": "The sodium channels are inactivated", "wrong": ["The potassium channels are blocked", "The sodium–potassium pump has stopped", "The myelin has not re-formed"], "evidence": "During the absolute refractory period the sodium channels are inactivated, so no stimulus can start a second action potential.", "why": "Without sodium channels ready to open, the cell cannot depolarize." },
+        { "level": 2, "q": "How does a nerve cell signal that a stimulus is stronger?", "correct": "It fires more often", "wrong": ["Each action potential is larger", "Each action potential lasts longer", "It lowers its threshold"], "evidence": "A stronger stimulus does not make it larger. It makes the cell fire more often.", "why": "Each action potential is all or nothing, so only the rate can carry the strength." },
+        { "level": 2, "q": "Why does the voltage briefly drop below its resting value?", "correct": "Potassium channels close slowly", "wrong": ["Sodium channels open a second time", "The pump runs in reverse", "Chloride channels stay blocked"], "evidence": "The potassium channels close slowly, so the voltage briefly drops below its resting value.", "why": "Extra potassium keeps leaving for a moment after the cell is back at rest." },
+        { "level": 3, "q": "Pufferfish toxin (tetrodotoxin) blocks voltage-gated sodium channels. What would you expect in someone who is poisoned?", "correct": "Numbness and weakness, because nerves cannot fire", "wrong": ["Muscle spasms, because nerves fire nonstop", "Slow signals only, because myelin is damaged", "No effect, because potassium channels take over"], "evidence": "block voltage-gated sodium channels, so pain fibers cannot fire", "why": "No sodium entry means no depolarization in sensory or motor nerves." },
+        { "level": 3, "q": "Nerve tests in a patient show that action potentials are normal in height but arrive late. Which problem fits best?", "correct": "Loss of myelin", "wrong": ["Blocked sodium channels", "A failed sodium–potassium pump", "A lower resting voltage"], "evidence": "the immune system damages myelin in the brain and spinal cord, and signals slow down or fail", "why": "Myelin sets speed. Action potentials are all or nothing, so their height is unchanged." },
+        { "level": 3, "q": "A drug keeps voltage-gated potassium channels from opening. How does the action potential change?", "correct": "Repolarization is slower, so it lasts longer", "wrong": ["Depolarization cannot start, so none forms", "The peak is lower, so the signal is weaker", "Threshold is never reached, so the cell is silent"], "evidence": "Potassium leaves the cell and the voltage falls again. This is repolarization.", "why": "Potassium leaving is what brings the voltage down." },
+        { "level": 4, "q": "A poison stops the sodium–potassium pump in a single nerve cell. Explain why the cell can still fire for a while, and what happens in the end.", "points": ["Each action potential is made by ions moving through channels, not by the pump.", "Only a tiny share of the ions crosses the membrane in each action potential, so the gradients last for many firings.", "Without the pump, the sodium and potassium gradients slowly run down.", "In the end the resting voltage is lost and the cell can no longer fire."] },
+        { "level": 4, "q": "Explain how the refractory period makes a signal travel in one direction, and what would happen if you stimulated the middle of an axon.", "points": ["Just behind the action potential, sodium channels are inactivated, so that stretch cannot fire again yet.", "Ahead of it, sodium channels are ready, so the signal can only move forward.", "Stimulating the middle would send action potentials both ways, because neither side is refractory yet."] }
+      ]
+    }
+  ]
+}

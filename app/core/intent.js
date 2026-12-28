@@ -1,0 +1,44 @@
+// Works out what the student wants from what they type. Code does this for
+// anything the tutor must always get right. All else goes to the model as a question.
+
+import { readCommand } from './conductor.js';
+import { readMinutes } from './timeplan.js';
+
+const TOOLS = [
+  ['flashcards', /\bflash ?cards?\b/], ['mind_map', /\b(mind|concept) ?maps?\b/], ['study_guide', /\b(study guide|summary sheet|cheat ?sheet|review sheet)\b/],
+  ['match_pairs', /\b(match(ing)?) (game|pairs|terms)\b/], ['order_steps', /\b(order|sequence) (the )?steps\b|\btimeline\b/],
+  ['compare_table', /\bcompar(e|ison)\b.*\b(table|chart|side by side)\b|\b(table|chart)\b.*\bcompar/], ['worked_example', /\b(worked (example|case)|practice case|patient case)\b/],
+  ['analogy_card', /\banalog(y|ies)\b/],
+];
+
+const LEARN = /^(?:(?:hi|hello|hey|ok|okay|please|so)[,! ]+)*(?:(?:can|could|would) you (?:please )?)?(?:please )?(?:(?:help me (?:to )?(?:learn|study|understand|review))|(?:i(?:'d| would)? (?:want|like|need|have)(?: to)? (?:learn|study|understand|review|know))|(?:teach me)|(?:let'?s (?:learn|study|do|cover))|(?:learn|study|cover))(?: more)?(?: (?:about|on|how|the topic of))? +(.+?)[.!?]*$/i;
+
+const strip = (s) => s
+  .replace(/\b(?:in|for|within|i have|i only have|i've got)\s+(?:about\s+|around\s+|only\s+)?(?:\d+(?:\.\d+)?\s*(?:-\s*)?(?:minutes?|mins?|hours?|hrs?)|half an hour|an hour(?: and a half)?)\b/gi, '')
+  .replace(/[,.\s]+$/, '').replace(/^\s*(?:about|on)\s+/i, '').replace(/\s{2,}/g, ' ').trim();
+
+/**
+ * Returns { kind, ... }:
+ *   learn (topic, minutes), time (minutes), start, tool (tool), command (name), ask
+ */
+export function readIntent(text, { empty = false } = {}) {
+  const t = text.trim(); const low = t.toLowerCase();
+  const minutes = readMinutes(t);
+  const tool = TOOLS.find(([, re]) => re.test(low));
+  if (tool && !empty && t.length < 160) return { kind: 'tool', tool: tool[0] };
+
+  const learn = t.length < 200 && t.match(LEARN);
+  if (learn) {
+    const topic = strip(learn[1]);
+    // "Study this", "teach me my notes" mean what is already here.
+    if (/^(this|it|that|these|everything|all( of it)?|my (notes|material|sources?)|the (notes|material|sources?)|now)?$/i.test(topic)) return { kind: 'start', minutes };
+    return { kind: 'learn', topic, minutes };
+  }
+  if (/^(let'?s (start|go|begin)|start|begin|go|ready|i'?m ready|start (studying|the session|session|learning))[.! ]*$/.test(low)) return { kind: 'start', minutes };
+  if (minutes && t.length < 80 && !/\?$/.test(t)) return { kind: 'time', minutes };
+  const command = readCommand(t);
+  if (command) return { kind: 'command', name: command };
+  // In a new notebook, a few words are a topic to learn.
+  if (empty && t.length < 160) return { kind: 'learn', topic: strip(t.replace(/^(what (is|are)|how (does|do)|explain|tell me about)\s+/i, '').replace(/\?+$/, '')), minutes };
+  return { kind: 'ask' };
+}

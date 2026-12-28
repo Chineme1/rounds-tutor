@@ -1,0 +1,21 @@
+{
+  "name": "rounds-tutor",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+
+  // Gives the server access to Cloudflare's models. No API key is involved.
+  "ai": { "binding": "AI" },
+
+  "vars": {
+    // Sites allowed to use this server, separated by commas. No path, no slash at the end.
+    "ALLOWED_ORIGINS": "https://chineme1.github.io,http://localhost:8080",
+    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+  },
+
+  // Requests one internet address may make each minute. A class on the same
+  // school network counts as one address, so raise this for a classroom.
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "4711", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

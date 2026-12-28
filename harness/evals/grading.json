@@ -1,0 +1,40 @@
+{
+  "about": "Student answers with the marks a careful teacher would give. The eval script checks how often the model agrees. Add your own from real sessions.",
+  "cases": [
+    {
+      "concept": "raas",
+      "answer": "When the kidney gets less blood it releases renin. Renin turns angiotensinogen into angiotensin I and then ACE makes it angiotensin II. That tightens blood vessels and makes the adrenal gland put out aldosterone, so the kidney holds on to sodium and water and loses potassium.",
+      "marks": ["yes", "yes", "yes", "yes"]
+    },
+    {
+      "concept": "raas",
+      "answer": "The kidney notices low blood flow and lets out renin. Eventually blood pressure goes up.",
+      "marks": ["yes", "no", "no", "no"]
+    },
+    {
+      "concept": "raas",
+      "answer": "Aldosterone makes the kidney dump sodium and keep potassium, and water leaves with the sodium.",
+      "marks": ["no", "no", "no", "no"]
+    },
+    {
+      "concept": "cardiac-output",
+      "answer": "You multiply how fast the heart beats by how much it pumps each beat. If more blood comes back, the muscle gets stretched and squeezes harder. It does that by itself without any nerve signal.",
+      "marks": ["yes", "no", "yes", "yes"]
+    },
+    {
+      "concept": "cardiac-output",
+      "answer": "Cardiac output is about blood pressure. The heart beats faster when nerves tell it to.",
+      "marks": ["no", "no", "no", "no"]
+    },
+    {
+      "concept": "action-potential",
+      "answer": "Once it hits threshold sodium channels open and sodium flows in, so the inside goes positive. A stronger stimulus just means it fires more times, not bigger.",
+      "marks": ["yes", "no", "yes", "no"]
+    },
+    {
+      "concept": "action-potential",
+      "answer": "Potassium rushes in to depolarize the cell and then sodium leaves to reset it.",
+      "marks": ["no", "no", "no", "no"]
+    }
+  ]
+}

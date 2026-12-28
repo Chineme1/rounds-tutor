@@ -1,0 +1,15 @@
+{
+  "name": "rounds-tutor",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A study tutor that runs in the browser with a small Llama model",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "eval": "node scripts/eval.mjs",
+    "sync": "node scripts/sync-server.mjs",
+    "scan": "node scripts/weekly-scan.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

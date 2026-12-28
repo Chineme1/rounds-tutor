@@ -1,0 +1,49 @@
+{
+  "system": [
+    "tutor"
+  ],
+  "tasks": [
+    "map_concept",
+    "why_it_matters",
+    "explain",
+    "write_question",
+    "check_question",
+    "write_open_question",
+    "grade_explanation",
+    "answer_student",
+    "give_hint",
+    "source_overview"
+  ],
+  "tools": [
+    "analogy_card",
+    "order_steps",
+    "compare_table",
+    "worked_example",
+    "why_chain",
+    "explain_back",
+    "quiz",
+    "focus_timer",
+    "break",
+    "video_search",
+    "flashcards",
+    "mind_map",
+    "match_pairs",
+    "study_guide"
+  ],
+  "techniques": [
+    "analogy",
+    "step_builder",
+    "contrast",
+    "worked_case",
+    "why_questions",
+    "teach_back",
+    "retrieval",
+    "spacing",
+    "mixing",
+    "guess_first",
+    "hints_first"
+  ],
+  "packs": [
+    "starter"
+  ]
+}

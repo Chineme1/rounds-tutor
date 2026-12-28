@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+_site/
+eval-report.md
+teaching-scan.md
+rounds-backup*.json
+.DS_Store

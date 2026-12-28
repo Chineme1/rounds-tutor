@@ -1,0 +1,99 @@
+{
+  "about": "Every number the tutor's decisions depend on. Edit these, not the code.",
+  "levels": {
+    "1": {
+      "name": "Recognize",
+      "goal": "Know the parts and what each one does.",
+      "questions": 5,
+      "passRatio": 0.8,
+      "gateDays": 0,
+      "teach": "The student is new to this. Use short sentences and everyday words. Define each technical term the first time it appears. Cover only the main idea and its parts."
+    },
+    "2": {
+      "name": "Explain",
+      "goal": "Say how and why it works in your own words.",
+      "questions": 4,
+      "passRatio": 0.75,
+      "gateDays": 0,
+      "teach": "The student knows the terms. Explain cause and effect: what happens, in what order, and why each step leads to the next."
+    },
+    "3": {
+      "name": "Apply",
+      "goal": "Use it on a patient or problem you have not seen.",
+      "questions": 3,
+      "passRatio": 0.66,
+      "gateDays": 1,
+      "teach": "The student understands the mechanism. Explain what changes when one part fails or is blocked, and what you would then see in a patient."
+    },
+    "4": {
+      "name": "Master",
+      "goal": "Reason through it from memory and connect it to other ideas.",
+      "questions": 2,
+      "passRatio": 1,
+      "gateDays": 3,
+      "teach": "The student can already apply this. Be brief. State the principle, its limits, and the point that is most often confused with something else."
+    }
+  },
+  "masteredAfterDays": 7,
+  "maxAttemptsPerConceptPerSession": 2,
+  "openAnswerPass": 0.6,
+  "reviewStepsDays": [
+    1,
+    3,
+    7,
+    16,
+    35,
+    80
+  ],
+  "reviewMissPenalty": 2,
+  "session": {
+    "goalMinutes": 25,
+    "maxWarmups": 3
+  },
+  "focus": {
+    "workMinutes": 25,
+    "breakMinutes": 5,
+    "struggleWindow": 4,
+    "struggleMaxCorrect": 1,
+    "struggleMinMinutes": 12,
+    "snoozeMinutes": 10,
+    "idleAfterMinutes": 4
+  },
+  "techniques": {
+    "minDelayedReviewsToReport": 5,
+    "maxSameInARow": 2
+  },
+  "model": {
+    "contextTokens": 4096,
+    "sectionWords": {
+      "min": 60,
+      "target": 260,
+      "max": 420
+    },
+    "temperature": 0.3,
+    "retries": 1,
+    "timeoutSeconds": 240
+  },
+  "time": {
+    "about": "Minutes used to set the timer for each lesson.",
+    "readWordsPerMinute": 130,
+    "rereadShare": 0.5,
+    "why": 1,
+    "guess": 0.5,
+    "practice": 3,
+    "perQuestion": {
+      "1": 0.7,
+      "2": 0.9,
+      "3": 1.5,
+      "4": 4
+    },
+    "explainBack": 3,
+    "wrap": 1,
+    "review": 1,
+    "minLesson": 5,
+    "maxLesson": 30,
+    "minPace": 0.6,
+    "maxPace": 2
+  },
+  "topicSections": 8
+}
